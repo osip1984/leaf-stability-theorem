@@ -1,0 +1,12 @@
+S(2,2,q)       limit = 1 - 7*exp(-2)                                        = 0.052653017344   |exact D at q=40 - limit| = 6.1e-41
+S(2,q,q)       limit = 2*exp(-2)/3                                          = 0.090223522158   |exact D at q=40 - limit| = 1.2e-40
+S(q,q,q)       limit = (-3*E - 4 + exp(3))*exp(-3)/3                        = 0.131615292273   |exact D at q=40 - limit| = 1.8e-40
+S(1,q,q)       limit = -(1 - exp(2))*exp(-2)/4                              = 0.216166179191   |exact D at q=40 - limit| = 1.3e-40
+S(2,3,q)       limit = 2 - 14*exp(-2)                                       = 0.105306034687   |exact D at q=40 - limit| = 6.1e-41
+S(1,2,q)       limit = (-5 + exp(2))*exp(-2)/2                              = 0.161661791908   |exact D at q=40 - limit| = 6.4e-41
+S(2,4,q)       limit = 10/3 - 24*exp(-2)                                    = 0.085286535655   |exact D at q=40 - limit| = 6.1e-41
+S(2,2,2,q)     limit = 18 - 132*exp(-2)                                     = 0.135742612767   |exact D at q=40 - limit| = 1.2e-40
+S(1,1,q)       limit = -1 - exp(-2) + 4*exp(-1)                             = 0.336182481449   |exact D at q=40 - limit| = 6.6e-41
+S(1,3,q)       limit = -17/6 - 9*exp(-2)/2 + 10*exp(-1)                     = 0.236452303816   |exact D at q=40 - limit| = 6.4e-41
+S(3,3,q)       limit = -41/3 - 31*exp(-2) + 49*exp(-1)                      = 0.164032170399   |exact D at q=40 - limit| = 6.1e-41
+all closed forms agree with the exact gains at q = 40

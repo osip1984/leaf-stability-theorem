@@ -1,0 +1,4 @@
+# Python >= 3.11
+networkx    # enumeration of trees (greedy.py, and everything built on it)
+mpmath      # high-precision comparisons (extra_checks.py, paper_checks.py, limits_hp.py, limits_exact.py)
+sympy       # limits_exact.py only

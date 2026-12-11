@@ -1,0 +1,974 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[margin=1.2in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\et}{\eta}            % eta = e^{-2}
+\newcommand{\co}{c_0}             % 2/105
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\Vb}{V_{\ge 3}}
+\newcommand{\Vl}{V_{1}}
+\DeclareMathOperator{\KC}{KC}
+
+\input{numbers.tex}
+\renewcommand{\arraystretch}{1.3}
+
+\tikzset{v/.style={circle,draw,inner sep=1.3pt,fill=white},
+         f/.style={circle,draw,inner sep=1.3pt,fill=black}}
+
+% Address of the public repository (GitHub). Leave it empty until the repository exists;
+% once it is set, it is printed in the section ``Reproducibility and AI disclosure''.
+\newcommand*{\repourl}{https://github.com/osip1984/leaf-stability-theorem}
+\newcommand*{\repoat}{\ifx\repourl\empty\else\par The repository is at \expandafter\url\expandafter{\repourl}.\fi}
+
+\title[Leaf-dependent stability for random greedy independent sets]{A sharp leaf-dependent stability theorem for random greedy independent sets on trees}
+\author{Xavier Cort\'es}
+\email{xavi1984@gmail.com}
+\date{10 December 2026. Research draft, not peer reviewed; see the AI disclosure at the end.}
+\subjclass[2020]{05C05, 05C69, 05C80, 60C05, 68W20}
+\keywords{trees, random greedy algorithm, maximal independent set, random sequential adsorption, stability, KC-transformation, generalised tree shift}
+
+\begin{document}
+
+\begin{abstract}
+For a finite tree $T$, let $X(T)$ be the expected size of the maximal independent set produced by the random greedy algorithm.
+Krivelevich, M\'esz\'aros, Michaeli and Shikhelman proved that $X(T)\ge X(P_n)$ for every tree $T$ on $n$ vertices, and pointed out that their proof does not show that the path is the only minimiser.
+We prove the quantitative strengthening
+\[
+  X(T)-X(P_n)\;\ge\;\frac{2}{105}\bigl(L(T)-2\bigr),
+\]
+where $L(T)$ is the number of leaves, and show that equality holds only for paths and for the seven-vertex spider with three legs of length two.
+In particular the path is the unique minimiser, and every other tree exceeds it by at least $2/105$.
+The proof is short and self-contained (it reproves the theorem of Krivelevich et al.); it rests on an exact expansion of $X(P_s)$ around its linear asymptote, which turns a one-step induction into a local counting argument.
+Starting from the first-vertex recurrence for $X$, it has been formalised in the proof assistant Lean~4.
+We also show that $X$ is not monotone under KC-transformations (generalised tree shifts), contrary to what was expected in the literature as a route to uniqueness: proper KC-transformations can \emph{decrease} $X$, the smallest examples having nine vertices.
+Finally, the constant $2/105$ appears to be a small-order phenomenon: we prove that for a long path with a forked end the gain over the path tends to $1-7e^{-2}\approx 0.0527$, and an exact census of all trees on at most $\maxn$ vertices (more than $\totalmillions$ million of them) suggests that this is the optimal constant asymptotically and that the forked path is always the unique runner-up.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background}
+An \emph{independent set} of a graph is a set of pairwise non-adjacent vertices.
+The \emph{random greedy algorithm} processes the vertices of a finite graph $G$ in a uniformly random order and adds each vertex to an initially empty set $I$ unless one of its neighbours has been added before.
+The output $I(G)$ is a maximal (not necessarily maximum) independent set, and we write
+\[
+  X(G)=\E\,|I(G)|.
+\]
+The process is also known as random sequential adsorption or as the discrete parking process, and has a long history; see \cite{Flory,FS,FR,Pip,PS,KMMS} and the references therein.
+On the path $P_n$ it goes back to Flory \cite{Flory}: $X(P_n)/n\to(1-e^{-2})/2$.
+
+Krivelevich, M\'esz\'aros, Michaeli and Shikhelman \cite[Theorem~1.4]{KMMS} proved that the path is extremal among trees: \emph{$X(T)\ge X(P_n)$ for every tree $T$ on $n$ vertices}.
+Their proof uses the KC-transformations of Csikv\'ari \cite{Csik} and Bollob\'as--Tyomkyn \cite{BT}, which generate a graded poset on the trees of a given order whose unique minimum is the path.
+They do not show that $X$ itself is monotone in this poset, but that a certain auxiliary functional is.
+As a consequence their argument does not show that the path is the \emph{only} minimiser, although, in their words, ``it is reasonable to expect that the path is the unique minimiser'' \cite[Section~8]{KMMS}. In their concluding remarks they suggest a route to uniqueness: $X$ should be monotone under KC-transformations, and strictly so under proper ones \cite[Section~9]{KMMS}.
+
+A different aspect of the same process on trees, the distance of the law of $I(T)$ from the uniform distribution on maximal independent sets, is studied in the recent preprint \cite{FB}.
+
+\subsection{Results}
+Throughout, $L(T)$ denotes the number of leaves of a tree $T$ and $a_n=X(P_n)$.
+For integers $\ell_1,\dots,\ell_d\ge1$ with $d\ge3$, the \emph{spider} $S(\ell_1,\dots,\ell_d)$ is the tree obtained from $d$ disjoint paths with $\ell_1,\dots,\ell_d$ vertices by joining one end of each to a new vertex, the \emph{centre}; it has $1+\sum_i\ell_i$ vertices, and its \emph{legs} have $\ell_1,\dots,\ell_d$ edges.
+
+\begin{theorem}[Sharp leaf-dependent stability]\label{thm:main}
+Let $T$ be a tree on $n\ge2$ vertices. Then
+\begin{equation}\label{eq:main}
+  X(T)-X(P_n)\;\ge\;\frac{2}{105}\,\bigl(L(T)-2\bigr).
+\end{equation}
+Equality holds if and only if $T$ is a path or $T$ is the spider $S(2,2,2)$ on seven vertices.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.72]
+  \foreach \i in {0,...,6} \node[v] (p\i) at (\i,0) {};
+  \node[f] at (0,0) {}; \node[f] at (6,0) {};
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,5} \draw (p\i)--(p\j);
+  \node at (3,-0.85) {$P_7$:\quad $X=\tfrac{349}{105}$};
+  \begin{scope}[xshift=10.5cm,yshift=0.2cm]
+    \node[v] (c) at (0,0) {};
+    \foreach \ang/\nm in {90/a,210/b,330/c} {
+      \node[v] (\nm1) at (\ang:0.9) {}; \node[f] (\nm2) at (\ang:1.8) {};
+      \draw (c)--(\nm1)--(\nm2);
+    }
+    \node at (0,-1.75) {$S(2,2,2)$:\quad $X=\tfrac{351}{105}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two trees on seven vertices with the smallest values of $X$. Leaves are filled. The gain is exactly $2/105$.}
+\label{fig:S222}
+\end{figure}
+
+The constant $2/105$ therefore cannot be improved (see Figure~\ref{fig:S222}), and the theorem settles the uniqueness question left open in \cite{KMMS}:
+
+\begin{corollary}[Unique minimiser and a uniform gap]\label{cor:unique}
+For every $n\ge1$ the path $P_n$ is the unique tree on $n$ vertices minimising $X$.
+Moreover, every tree $T\ne P_n$ on $n$ vertices satisfies $X(T)\ge X(P_n)+\frac{2}{105}$, with equality only for $T=S(2,2,2)$.
+\end{corollary}
+
+Our proof does not use KC-transformations.
+In fact the monotonicity of $X$ expected in \cite[Section~9]{KMMS} fails.
+
+\begin{theorem}[KC-transformations are not monotone]\label{thm:kc}
+There are trees $T$ and proper KC-transformations $T\mapsto T'$ with $X(T')<X(T)$.
+For instance, if $T$ is obtained from the path $v_1v_2v_3v_4v_5$ by attaching two new leaves to $v_1$ and two new leaves to $v_5$, and $T'=\KC(T,v_2,v_4)$, then
+\[
+  X(T)=\frac{73}{15},\qquad X(T')=\frac{34}{7}=X(T)-\frac{1}{105},
+\]
+although $T'$ has one more leaf than $T$.
+\end{theorem}
+
+An exhaustive computation shows that nine is the smallest order at which this happens (Section~\ref{sec:kc}).
+The failure concerns $X$ itself: the auxiliary functional used in \cite{KMMS} is monotone, and in our computations strictly so (Remark~\ref{rem:nu}).
+
+Theorem~\ref{thm:main} is sharp, but only because of a single tree on seven vertices; the evidence below suggests that for larger trees a larger constant takes over.
+For $q\ge1$ call $F_q=S(2,2,q)$ the \emph{forked path}: a path whose end has been split into two legs of length two (Figure~\ref{fig:forks}).
+
+\begin{theorem}[Forked paths]\label{thm:fork}
+As $q\to\infty$,
+\[
+  X(F_q)-X(P_{q+5})\;\longrightarrow\;1-7e^{-2}=0.0526530173\ldots
+\]
+\end{theorem}
+
+To put this in context, define for $n\ge4$
+\[
+  r_n=\min_{T}\frac{X(T)-a_n}{L(T)-2},\qquad g_n=\min_{T}\bigl(X(T)-a_n\bigr),
+\]
+where both minima are over the trees $T$ on $n$ vertices that are not paths.
+Thus $r_n$ is the best constant in \eqref{eq:main} for trees of order $n$, and $a_n+g_n$ is the second smallest value of $X$.
+Clearly $r_n\le g_n$; Theorem~\ref{thm:main} says that $r_n\ge 2/105$ with equality exactly for $n=7$, and Theorem~\ref{thm:fork} gives $\limsup_n r_n\le\limsup_n g_n\le 1-7e^{-2}$.
+We computed $X(T)$ in exact arithmetic for every tree on at most $\maxn$ vertices (Section~\ref{sec:census}).
+In this range, the forked path is the unique runner-up for every $n\ge6$; for $n\ge10$, $r_n$ is attained either by $F_{n-5}$ or by the path with both ends forked; and both $r_n$ and $g_n$ are within $10^{-6}$ of $1-7e^{-2}$ from $n=17$ on.
+
+\begin{conjecture}[The asymptotic constant]\label{conj:asym}
+$\displaystyle\lim_{n\to\infty}r_n=1-7e^{-2}$.
+\end{conjecture}
+
+\begin{conjecture}[The runner-up]\label{conj:second}
+For every $n\ge6$, the forked path $F_{n-5}=S(2,2,n-5)$ is the unique tree on $n$ vertices with the second smallest value of $X$.
+In particular $g_n\to1-7e^{-2}$.
+\end{conjecture}
+
+\subsection{About the proof}
+Conditioning on the first vertex gives $X(T)=1+\frac1n\sum_v X(T-N[v])$, and induction reduces \eqref{eq:main} to a \emph{one-step inequality} $H(T)\ge\frac{2}{105}B(T)$ between two quantities that depend only on the degrees of $T$ and on the sizes of the two sides of each edge (Section~\ref{sec:reduction}).
+This reduction is the quantitative form of the induction used in \cite[Section~8]{KMMS}, where the corresponding qualitative statement $H(T)\ge0$ is obtained from KC-transformations.
+
+The starting point is classical: by the solution of the unfriendly seating problem due to Friedman and Rothman \cite{FR} (see also \cite{CHT}), the path numbers satisfy
+\[
+  a_s=\lambda s+\kappa+e_s,\qquad \lambda=\tfrac12(1-e^{-2}),\quad \kappa=\tfrac12(1-3e^{-2}),
+\]
+where the errors $e_s$ alternate in sign and decay super-exponentially (Lemma~\ref{lem:alt}).
+The new ingredient is to insert this expansion into $H(T)$ (Section~\ref{sec:proof}): the terms in $\lambda$ cancel identically and one is left with
+\[
+  H(T)=\kappa\sum_{u}(d_u-1)(d_u-2)\;+\sum_{(u,w)}(d_u-1)\,e_{s(u,w)}\;-\;2\sum_{j\le n-2}e_j ,
+\]
+where the middle sum is over the oriented edges $(u,w)$ of $T$ and $s(u,w)$ is the number of vertices on the side of $w$.
+The main term already has the right shape: it vanishes on paths and charges every branch vertex.
+The corrections are organised along the maximal paths of degree-two vertices (``threads''), where they form alternating sums; the only substantially negative correction, $e_2$, receives a weight $d_u-1\ge2$ exactly when a pendant path of length two hangs from a branch vertex $u$.
+This is why the extremal tree is the spider with three such legs, and where the number $2/105$ comes from.
+
+\subsection{Organisation}
+Section~\ref{sec:prelim} collects the facts about paths.
+Section~\ref{sec:reduction} contains the reduction to the one-step inequality, which is proved in Section~\ref{sec:proof}.
+Section~\ref{sec:kc} deals with KC-transformations, Section~\ref{sec:fork} with forked paths, and Section~\ref{sec:census} with the exact census.
+Open problems are collected in Section~\ref{sec:open}.
+A formalisation of the proof of Theorem~\ref{thm:main} in Lean is described in Remark~\ref{rem:lean} and in the final section.
+
+\section{Preliminaries}\label{sec:prelim}
+
+For a vertex $v$ of a graph $G$ we write $N[v]$ for its closed neighbourhood and $d_G(v)$ (or $d_v$) for its degree.
+
+\begin{lemma}[First-vertex recurrence]\label{lem:first}
+For every non-empty finite graph $G$,
+\begin{equation}\label{eq:first}
+  X(G)=1+\frac{1}{|V(G)|}\sum_{v\in V(G)}X\bigl(G-N[v]\bigr).
+\end{equation}
+Moreover $X$ is additive over connected components, and $X(\varnothing)=0$.
+\end{lemma}
+
+\begin{proof}
+The first vertex $v$ of the random order is uniform and is accepted.
+Its neighbours can never be accepted, so the algorithm continues on $G-N[v]$, and the restriction of the order to $G-N[v]$ is uniform.
+Additivity holds because the decisions inside a component depend only on the relative order of its vertices.
+\end{proof}
+
+\subsection{Path numbers}
+Let $a_n=X(P_n)$, with $a_{-1}=a_0=0$.
+Deleting $N[v]$ from $P_n$ leaves two paths, so \eqref{eq:first} gives, for $n\ge1$,
+\begin{equation}\label{eq:pathrec}
+  n\,a_n=n+2\sum_{j=0}^{n-2}a_j .
+\end{equation}
+The first values are $a_1=a_2=1$, $a_3=\frac53$, $a_4=2$, $a_5=\frac{37}{15}$, $a_6=\frac{26}{9}$, $a_7=\frac{349}{105}$.
+
+\begin{lemma}[{Friedman and Rothman \cite{FR}; see also \cite{CHT} and \cite[(11)]{KMMS}}]\label{lem:closed}
+For $n\ge1$,
+\[
+  a_n-a_{n-1}=\sum_{j=1}^{n}\frac{(-2)^{j-1}}{j!}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\delta_n=a_n-a_{n-1}$, so $\delta_0=0$ and $\delta_1=1$.
+Subtracting \eqref{eq:pathrec} for $n$ from \eqref{eq:pathrec} for $n+1$ gives $(n+1)a_{n+1}-na_n=1+2a_{n-1}$, that is, $(n+1)\delta_{n+1}=1+a_{n-1}-\delta_n$; this holds for all $n\ge0$ (for $n=0$ it reads $\delta_1=1$).
+Subtracting the instance for $n-1$ from the instance for $n$ yields $(n+1)\delta_{n+1}-n\delta_n=2\delta_{n-1}-\delta_n$, that is, $(n+1)(\delta_{n+1}-\delta_n)=-2(\delta_n-\delta_{n-1})$ for $n\ge1$.
+Hence $\delta_n-\delta_{n-1}=(-2)^{n-1}/n!$ for all $n\ge1$, and the claim follows by summation.
+\end{proof}
+
+\subsection{The linear asymptote and its error}
+Write $\et=e^{-2}$ and set
+\[
+  \lambda=\sum_{j\ge1}\frac{(-2)^{j-1}}{j!}=\frac{1-\et}{2},\qquad
+  \kappa=\frac{1-3\et}{2},\qquad
+  e_s=a_s-\lambda s-\kappa\quad(s\ge1),\qquad
+  E_m=\sum_{s=1}^{m}e_s
+\]
+with $E_0=0$.
+The expansion $a_s=\lambda s+\kappa+e_s$ with a factorially small error is classical: it goes back to Friedman and Rothman \cite{FR}, in the form $a_n=\frac12(1-e^{-2})(n+3)-1+O\bigl(2^n/(n+2)!\bigr)$; see \cite[Section~1]{CHT}.
+Since $\lambda s+\kappa=\frac{s+1}{2}-\frac{s+3}{2}\et$, each $e_s$ and $E_m$ is of the form $p+q\et$ with explicit rationals $p,q$; see Table~\ref{tab:e}.
+All numerical comparisons in Sections~\ref{sec:prelim}--\ref{sec:proof} are between such numbers, and can be checked by hand using $0.13533<\et<0.13534$.
+
+\begin{table}[ht]
+\centering
+\caption{The errors $e_s=a_s-\lambda s-\kappa$ and their partial sums, with $\et=e^{-2}$. Also $\lambda\approx0.43233236$ and $\kappa\approx0.29699708$.}
+\label{tab:e}
+\begin{tabular}{@{}cllcll@{}}
+\toprule
+$s$ & \multicolumn{1}{c}{$e_s$} & \multicolumn{1}{c}{value} & & \multicolumn{1}{c}{$E_s$} & \multicolumn{1}{c}{value}\\
+\midrule
+$1$ & $2\et$                               & $\phantom{-}0.27067057$ & & $2\et$                               & $0.27067057$\\[1pt]
+$2$ & $-\frac12+\frac52\et$                & $-0.16166179$           & & $-\frac12+\frac92\et$                & $0.10900877$\\[1pt]
+$3$ & $-\frac13+3\et$                      & $\phantom{-}0.07267252$ & & $-\frac56+\frac{15}{2}\et$           & $0.18168129$\\[1pt]
+$4$ & $-\frac12+\frac72\et$                & $-0.02632651$           & & $-\frac43+11\et$                     & $0.15535478$\\[1pt]
+$5$ & $-\frac{8}{15}+4\et$                 & $\phantom{-}0.00800780$ & & $-\frac{28}{15}+15\et$               & $0.16336258$\\[1pt]
+$6$ & $-\frac{11}{18}+\frac92\et$          & $-0.00210234$           & & $-\frac{223}{90}+\frac{39}{2}\et$    & $0.16126025$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Alternation]\label{lem:alt}
+For every $s\ge1$ we have $(-1)^{s+1}e_s>0$ and $|e_{s+1}|<|e_s|$, and $e_s\to0$.
+Consequently:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $E_2<E_4<E_6<\dots<E_5<E_3<E_1$;
+\item for all $A\ge1$ and $m\ge0$, the sum $\sum_{j=A}^{A+m-1}e_j$ of $m$ consecutive errors lies between $0$ and $e_A$ (inclusive).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $u_j=2^{j-1}/j!$, so that $u_{j+1}/u_j=2/(j+1)<1$ for $j\ge2$, and let $\rho_k=\lambda-(a_k-a_{k-1})=\sum_{j>k}(-1)^{j-1}u_j$ for $k\ge1$ (Lemma~\ref{lem:closed}).
+This is an alternating series whose terms decrease strictly to $0$, so
+\begin{equation}\label{eq:rho}
+  (-1)^k\rho_k>0\qquad\text{and}\qquad \tfrac{k}{k+2}\,u_{k+1}=u_{k+1}-u_{k+2}<|\rho_k|<u_{k+1}.
+\end{equation}
+Summing $a_k-a_{k-1}=\lambda-\rho_k$ gives $a_s=\lambda s-\sum_{k=1}^{s}\rho_k$.
+Moreover the double series $\sum_{k\ge1}\rho_k$ converges absolutely and
+\[
+  \sum_{k\ge1}\rho_k=\sum_{j\ge2}(j-1)\frac{(-2)^{j-1}}{j!}
+  =\sum_{i\ge1}\frac{(-2)^{i}}{i!}-\sum_{j\ge2}\frac{(-2)^{j-1}}{j!}=(\et-1)-(\lambda-1)=-\kappa .
+\]
+Therefore
+\[
+  e_s=\sum_{k>s}\rho_k .
+\]
+By \eqref{eq:rho}, $|\rho_{k+1}|<u_{k+2}=\frac{2}{k+2}u_{k+1}\le\frac{k}{k+2}u_{k+1}<|\rho_k|$ for $k\ge2$, while $|\rho_1|=1-\lambda>\lambda=|\rho_2|$.
+So $(\rho_k)_{k\ge1}$ alternates in sign with strictly decreasing absolute values tending to $0$; hence $e_s$ has the sign of $\rho_{s+1}$, namely $(-1)^{s+1}$, and $|e_s|<|\rho_{s+1}|\to0$.
+
+It remains to show $|e_{s+1}|<|e_s|$.
+Since $e_s=\rho_{s+1}+e_{s+1}$ with opposite signs, this is equivalent to $|\rho_{s+1}|>2|e_{s+1}|$.
+For $s\ge3$, \eqref{eq:rho} gives $2|e_{s+1}|<2|\rho_{s+2}|<2u_{s+3}=\frac{4}{s+3}u_{s+2}\le\frac{s+1}{s+3}u_{s+2}<|\rho_{s+1}|$.
+For $s=1,2$ the claim reads $2\et>\frac12-\frac52\et>3\et-\frac13$ (Table~\ref{tab:e}), which holds because $\frac19<\et<\frac{5}{33}$.
+
+Statements (i) and (ii) are the usual properties of partial sums of an alternating series with strictly decreasing terms.
+\end{proof}
+
+We shall use the following consequences of Lemma~\ref{lem:alt} without further comment:
+$e_j\ge e_2$ for all $j\ge1$, $e_j\ge e_4$ for $j\ge3$ and $e_j\ge e_6$ for $j\ge5$; and
+\begin{equation}\label{eq:Ebounds}
+  E_2\le E_j\le E_3\ \ (j\ge2),\qquad E_j\ge E_4\ \ (j\ge3),\qquad E_j\le E_5\ \ (j\ge4).
+\end{equation}
+
+\section{Reduction to a one-step inequality}\label{sec:reduction}
+
+For a forest $F$ let $\cC(F)$ be the set of its components and define its \emph{branching excess}
+\[
+  b(F)=\sum_{u\in V(F)}\bigl(d_F(u)-2\bigr)^+,\qquad x^+=\max(x,0).
+\]
+It is additive over components and vanishes on paths and isolated vertices.
+For a tree $T$ on $n\ge2$ vertices, $\sum_u(d_u-2)=-2$ gives $b(T)=L(T)-2$.
+For a tree $T$ on $n\ge1$ vertices put
+\begin{align}
+  D(T)&=X(T)-a_n, \notag\\
+  H(T)&=n(1-a_n)+\sum_{v\in V(T)}\ \sum_{C\in\cC(T-N[v])}a_{|C|},\label{eq:H}\\
+  B(T)&=n\,b(T)-\sum_{v\in V(T)}b\bigl(T-N[v]\bigr).\label{eq:B}
+\end{align}
+We call $D(T)$ the \emph{gain} of $T$.
+By \eqref{eq:pathrec}, $H(P_n)=0$, and clearly $B(P_n)=0$.
+
+\begin{lemma}\label{lem:nD}
+For every tree $T$ on $n$ vertices, $\;n\,D(T)=H(T)+\sum_{v\in V(T)}\sum_{C\in\cC(T-N[v])}D(C)$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:first}, $nX(T)=n+\sum_v\sum_C X(C)=n+\sum_v\sum_C\bigl(D(C)+a_{|C|}\bigr)$; subtract $na_n$.
+\end{proof}
+
+For an oriented edge $(u,w)$ of $T$, let $s(u,w)$ be the number of vertices of the component of $T-uw$ that contains $w$.
+
+\begin{lemma}[Edge-split formulas]\label{lem:HB}
+For every tree $T$ on $n\ge1$ vertices,
+\begin{align}
+  H(T)&=n(1-a_n)+\sum_{(u,w)}\bigl(d_u-1\bigr)\,a_{s(u,w)},\label{eq:Hsplit}\\
+  B(T)&=\sum_{u:\,d_u\ge3}\Bigl((d_u+1)(d_u-2)+\sum_{w\sim u}(d_w-1)\Bigr),\label{eq:Bsplit}
+\end{align}
+where the first sum is over all $2(n-1)$ oriented edges.
+\end{lemma}
+
+\begin{proof}
+A component $C$ of $T-N[v]$ is attached to a unique neighbour $u$ of $v$ through a unique edge $uw$ with $w\in C$, and then $|C|=s(u,w)$.
+Conversely, for an oriented edge $(u,w)$ the vertex $v$ can be any of the $d_u-1$ neighbours of $u$ other than $w$. This gives \eqref{eq:Hsplit}.
+
+For \eqref{eq:Bsplit}, fix a vertex $u$ with $d=d_u$ and consider how its contribution $(d-2)^+$ to $b$ changes when $N[v]$ is deleted.
+If $d\le2$ it is $0$ before and after.
+Let $d\ge3$. If $v\in N[u]$ ($d+1$ choices) the whole contribution $d-2$ is lost.
+If $v$ is at distance two from $u$, then $u$ loses exactly one neighbour and the contribution drops by exactly one; there are $\sum_{w\sim u}(d_w-1)$ such vertices.
+Otherwise nothing changes.
+\end{proof}
+
+\begin{theorem}[One-step inequality]\label{thm:onestep}
+For every tree $T$,
+\[
+  H(T)\;\ge\;\frac{2}{105}\,B(T),
+\]
+with equality if and only if $T$ is a path or $T=S(2,2,2)$.
+\end{theorem}
+
+Theorem~\ref{thm:onestep} is proved in Section~\ref{sec:proof}.
+Since $B\ge0$ by \eqref{eq:Bsplit}, it contains the inequality $H(T)\ge0$. In the notation of \cite[Section~8]{KMMS} this reads $\nu(T)\ge\nu(P_n)$, which is the statement from which \cite[Theorem~1.4]{KMMS} is deduced there; it is obtained in \cite{KMMS} from the monotonicity of $\nu$ under KC-transformations \cite[Theorem~8.3]{KMMS}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:unique}, assuming Theorem~\ref{thm:onestep}]
+Let $\co=2/105$.
+We prove $D(T)\ge\co\,b(T)$ for every tree $T$ by induction on $n=|V(T)|$; the case $n=1$ is trivial.
+By Lemma~\ref{lem:nD}, the induction hypothesis applied to each component, additivity of $b$, and Theorem~\ref{thm:onestep},
+\begin{equation}\label{eq:induction}
+  n\,D(T)\;\ge\;H(T)+\co\sum_{v}b\bigl(T-N[v]\bigr)\;=\;H(T)-\co B(T)+\co\,n\,b(T)\;\ge\;\co\,n\,b(T).
+\end{equation}
+For $n\ge2$ this is \eqref{eq:main}.
+If $D(T)=\co\,b(T)$ then both inequalities in \eqref{eq:induction} are equalities; in particular $H(T)=\co B(T)$, so $T$ is a path or $T=S(2,2,2)$ by Theorem~\ref{thm:onestep}.
+Conversely $D(P_n)=0=b(P_n)$, and $D(S(2,2,2))=\co=\co\,b(S(2,2,2))$ by Example~\ref{ex:S222} below.
+
+For the corollary, a tree on $n$ vertices that is not a path has at least three leaves, so $D(T)\ge\co\,(L(T)-2)\ge\co>0$; if $D(T)=\co$ then $L(T)=3$ and equality holds in \eqref{eq:main}, so $T=S(2,2,2)$.
+\end{proof}
+
+\begin{example}\label{ex:S222}
+Let $T=S(2,2,2)$.
+If the first vertex is the centre, the three leaves are accepted later, and nothing else; if it is one of the three middle vertices, what remains are two disjoint edges; if it is a leaf, what remains is $P_5$.
+Hence $X(T)=\frac17\bigl(4+3\cdot3+3(1+a_5)\bigr)=\frac{117}{35}$ and $D(T)=\frac{351}{105}-\frac{349}{105}=\frac{2}{105}$.
+All components of $T-N[v]$ are paths, so $H(T)=7D(T)=\frac{2}{15}$ by Lemma~\ref{lem:nD}, and $B(T)=4\cdot1+3=7$ by \eqref{eq:Bsplit}.
+Thus $H(T)=\frac{2}{105}B(T)$.
+\end{example}
+
+\section{Proof of the one-step inequality}\label{sec:proof}
+
+Throughout this section $\co=\frac{2}{105}$, and $T$ is a tree on $n\ge2$ vertices.
+
+\subsection{Linearisation}
+
+\begin{lemma}\label{lem:lin}
+For every tree $T$ on $n\ge2$ vertices,
+\begin{equation}\label{eq:lin}
+  H(T)=\kappa\sum_{u\in V(T)}(d_u-1)(d_u-2)\;+\;\sum_{(u,w)}(d_u-1)\,e_{s(u,w)}\;-\;2E_{n-2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:pathrec}, $n(1-a_n)=-2\sum_{j=1}^{n-2}a_j$.
+Substitute $a_s=\lambda s+\kappa+e_s$ in this sum and in \eqref{eq:Hsplit}; note that $1\le s(u,w)\le n-1$.
+The terms in $\lambda$ cancel, because $\sum_{w\sim u}s(u,w)=n-1$ and $\sum_u(d_u-1)=n-2$ give
+\[
+  \lambda\sum_{(u,w)}(d_u-1)s(u,w)=\lambda(n-1)(n-2)=2\lambda\sum_{j=1}^{n-2}j .
+\]
+The terms in $\kappa$ add up to $\kappa\bigl(\sum_u d_u(d_u-1)-2(n-2)\bigr)=\kappa\sum_u(d_u-1)(d_u-2)$.
+\end{proof}
+
+The first term of \eqref{eq:lin} vanishes on paths, and so does the rest: $\sum_{(u,w)}(d_u-1)e_{s(u,w)}=2E_{n-2}$ for $T=P_n$.
+In general the first term is the main one, and the task is to control the corrections.
+
+\subsection{Threads}
+From now on let $T$ be a tree that is not a path.
+Let $\Vl$ be its set of leaves and $\Vb\neq\varnothing$ its set of \emph{branch vertices}, i.e.\ vertices of degree at least three.
+A \emph{thread} is a path $x_0x_1\dots x_mx_{m+1}$ in $T$ with $m\ge0$, whose ends $x_0,x_{m+1}$ lie in $\Vl\cup\Vb$ and whose inner vertices $x_1,\dots,x_m$ have degree two.
+Every edge of $T$ lies on exactly one thread, a vertex $u\in\Vb$ is an end of exactly $d_u$ threads, and no thread joins two leaves.
+
+Consider a thread together with a direction, from $p=x_0$ to $q=x_{m+1}$; we write $p\to q$ (Figure~\ref{fig:thread}).
+Let $A=A(p\to q)=s(x_1,x_0)$ be the number of vertices on the side of $p$.
+Then $s(x_k,x_{k-1})=A+k-1$ for $1\le k\le m+1$, and the oriented edges $(x_k,x_{k-1})$ contribute to the second sum in \eqref{eq:lin} the amount
+\begin{equation}\label{eq:Gamma}
+  \Gamma(p\to q)=\sum_{k=0}^{m-1}e_{A+k}\;+\;(d_q-1)\,e_{A+m}.
+\end{equation}
+Each oriented edge of $T$ arises exactly once in this way. Hence
+\begin{equation}\label{eq:threadsum}
+  \sum_{(u,w)}(d_u-1)\,e_{s(u,w)}=\sum_{p\to q}\Gamma(p\to q),
+\end{equation}
+the sum being over all threads taken in both directions.
+Three cases occur.
+\begin{itemize}[leftmargin=2em]
+\item If $p$ is a leaf, then $A=1$, $q\in\Vb$, and $\Gamma(p\to q)=g_{d_q}(m)$, where
+\[
+  g_d(m)=E_m+(d-1)\,e_{m+1}.
+\]
+\item If $q$ is a leaf, then $A=n-m-1$ and $\Gamma(p\to q)=\sum_{k=0}^{m-1}e_{n-m-1+k}=E_{n-2}-E_{n-m-2}$.
+\item If $p\in\Vb$, then $A\ge3$.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \node[v] (p) at (0,0) {};
+  \node[v,label=below:{$x_1$}] (x1) at (1.8,0) {};
+  \node[v,label=below:{$x_2$}] (x2) at (3.2,0) {};
+  \node at (4.4,0) {$\cdots$};
+  \node[v,label=below:{$x_m$}] (xm) at (5.6,0) {};
+  \node[v] (q) at (8.0,0) {};
+  \node[anchor=north west,inner sep=1pt] at (-0.12,-0.2) {$p=x_0$};
+  \node[anchor=north east,inner sep=1pt] at (8.12,-0.2) {$q=x_{m+1}$};
+  \draw (p)--(x1)--(x2)--(3.9,0); \draw (4.9,0)--(xm)--(q);
+  \draw (p)--(-0.8,0.6); \draw (p)--(-0.8,-0.6);
+  \draw (q)--(8.8,0.6); \draw (q)--(8.8,-0.6); \draw (q)--(8.9,0);
+  \draw[dashed,rounded corners=6pt] (-1.5,-0.95) rectangle (1.3,0.95);
+  \node at (-0.1,1.25) {$A$ vertices};
+  \node at (1.8,0.55) {\small $e_{A}$};
+  \node at (3.2,0.55) {\small $e_{A+1}$};
+  \node at (5.6,0.55) {\small $e_{A+m-1}$};
+  \node at (8.3,1.0) {\small $(d_q-1)\,e_{A+m}$};
+\end{tikzpicture}
+\caption{A thread directed from $p$ to $q$, and the corrections collected in $\Gamma(p\to q)$: each vertex looks back towards $p$.}
+\label{fig:thread}
+\end{figure}
+
+\begin{lemma}[Incoming contributions]\label{lem:incoming}
+Let $q\in\Vb$ have degree $d$. For every thread $p\to q$,
+\[
+  \Gamma(p\to q)\;\ge\;g_d(1)=e_1+(d-1)e_2 .
+\]
+\end{lemma}
+
+\begin{proof}
+We use $e_4-e_2=\et$ and $e_1=2\et$ (Table~\ref{tab:e}).
+
+\emph{Case 1: $p$ is a leaf}, so $\Gamma=g_d(m)$.
+If $m=1$ there is nothing to prove.
+If $m=0$ then $g_d(0)=(d-1)e_1>e_1>g_d(1)$.
+If $m\ge2$ then $E_m\ge E_2$ and $e_{m+1}\ge e_4$, so
+$g_d(m)-g_d(1)\ge E_2+(d-1)e_4-e_1-(d-1)e_2=e_2+(d-1)\et\ge e_2+2\et=E_2>0$.
+
+\emph{Case 2: $p\in\Vb$}, so $A\ge3$. We claim $\Gamma\ge(d-1)e_4$.
+Let $\sigma=\sum_{k=0}^{m-1}e_{A+k}$, which lies between $0$ and $e_A$ by Lemma~\ref{lem:alt}(ii).
+If $m=0$, or if $A$ is odd, then $\sigma\ge0$ and $\Gamma\ge(d-1)e_{A+m}\ge(d-1)e_4$.
+If $m\ge1$ and $A$ is even, then $\sigma\ge e_A\ge e_4$ and $e_{A+m}\ge e_6$ because $A+m\ge5$; thus
+$\Gamma-(d-1)e_4\ge e_4+(d-1)(e_6-e_4)\ge e_4+2(e_6-e_4)=-\frac{13}{18}+\frac{11}{2}\et>0$.
+Finally $(d-1)e_4-g_d(1)=(d-1)\et-2\et\ge0$.
+\end{proof}
+
+\subsection{Local surplus}
+For $u\in\Vb$ with $d=d_u$ let
+\[
+  \beta(u)=(d+1)(d-2)+\#\{w\sim u:\ d_w=2\}+(d-1)\cdot\#\{w\sim u:\ d_w\ge3\}
+\]
+and
+\[
+  \Psi(u)=\kappa(d-1)(d-2)-\co\,\beta(u)+\sum_{p}\Bigl(\Gamma(p\to u)+\mathbf 1_{\{p\in\Vl\}}\,\Gamma(u\to p)\Bigr),
+\]
+where $p$ runs over the other ends of the $d$ threads at $u$.
+
+\begin{lemma}\label{lem:surplus}
+If $T$ is not a path, then $\displaystyle H(T)-\co B(T)=\sum_{u\in\Vb}\Psi(u)-2E_{n-2}$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:Bsplit}, $B(T)=\sum_{u\in\Vb}\beta(u)$: the two expressions differ only in that, for an edge $uw$ joining two branch vertices, $d_w-1$ is charged to $w$ instead of $u$.
+In \eqref{eq:threadsum}, assign $\Gamma(p\to q)$ to $q$ if $q\in\Vb$, and to $p$ if $q$ is a leaf.
+The lemma now follows from Lemma~\ref{lem:lin}.
+\end{proof}
+
+\subsection{Trees with at least two branch vertices}
+
+\begin{proposition}\label{prop:multi}
+If $T$ has at least two branch vertices, then $H(T)-\co B(T)>0.15$.
+\end{proposition}
+
+\begin{proof}
+Let $u\in\Vb$ and $d=d_u$.
+Clearly $\beta(u)\le(d+1)(d-2)+d(d-1)=2d^2-2d-2$.
+By Lemma~\ref{lem:incoming} the $d$ incoming terms $\Gamma(p\to u)$ are at least $g_d(1)$ each.
+At most $d-1$ of the threads at $u$ end in a leaf, since the thread starting towards another branch vertex ends in a branch vertex.
+For such a leaf $p$, on a thread with $m$ inner vertices, we have $A=A(u\to p)=n-m-1\ge5$: the side of $u$ contains $u$, a second branch vertex $u'$, two neighbours of $u'$ off the path from $u'$ to $u$, and a neighbour of $u$ that lies neither on the thread to $p$ nor on the path to $u'$.
+Hence $\Gamma(u\to p)\ge\min(0,e_{A})\ge e_6$ by Lemma~\ref{lem:alt}(ii).
+Therefore $\Psi(u)\ge\psi(d)$, where
+\[
+  \psi(d)=\kappa(d-1)(d-2)-\co(2d^2-2d-2)+d\bigl(e_1+(d-1)e_2\bigr)+(d-1)e_6 .
+\]
+Using $\kappa+e_2=\et$ we find
+$\psi(d+1)-\psi(d)=2d\bigl(\et-\tfrac{4}{105}\bigr)-\tfrac{29}{18}+\tfrac{19}{2}\et$, which is positive for $d\ge3$; hence $\psi(d)\ge\psi(3)=-\frac{215}{63}+27\et\approx0.2414$.
+Finally $n\ge6$, so $E_{n-2}\le E_5$ by \eqref{eq:Ebounds}, and Lemma~\ref{lem:surplus} gives
+\[
+  H(T)-\co B(T)\;\ge\;2\psi(3)-2E_5=2\bigl(-\tfrac{487}{315}+12\et\bigr)\approx0.1560 .\qedhere
+\]
+\end{proof}
+
+\subsection{Spiders}
+A tree with exactly one branch vertex is a spider $S(\ell_1,\dots,\ell_d)$, with $d\ge3$ and $n=1+\sum_i\ell_i$.
+The leg of length $\ell_i$ is a thread with $m_i=\ell_i-1$ inner vertices, so by Lemma~\ref{lem:lin}, \eqref{eq:threadsum} and the three cases listed after it,
+\begin{equation}\label{eq:spiderH}
+  H\bigl(S(\ell_1,\dots,\ell_d)\bigr)=\kappa(d-1)(d-2)+\sum_{i=1}^{d}\Bigl(g_d(\ell_i-1)-E_{n-\ell_i-1}\Bigr)+(d-2)E_{n-2},
+\end{equation}
+and by \eqref{eq:Bsplit}
+\begin{equation}\label{eq:spiderB}
+  B\bigl(S(\ell_1,\dots,\ell_d)\bigr)=(d+1)(d-2)+\#\{i:\ \ell_i\ge2\}\;\le\;d^2-2 .
+\end{equation}
+Note that $n-\ell_i-1=\sum_{j\ne i}\ell_j\ge d-1$.
+
+\begin{proposition}\label{prop:spider}
+Let $T=S(\ell_1,\dots,\ell_d)$ be a spider. Then $H(T)\ge\co B(T)$, with equality if and only if $T=S(2,2,2)$.
+\end{proposition}
+
+\begin{proof}
+\emph{Case $d\ge4$.}
+By Lemma~\ref{lem:incoming} (Case~1), $g_d(\ell_i-1)\ge g_d(1)$.
+Since $n-\ell_i-1\ge3$ and $n-2\ge3$, \eqref{eq:Ebounds} gives $E_{n-\ell_i-1}\le E_3$ and $E_{n-2}\ge E_4$.
+With \eqref{eq:spiderH} and \eqref{eq:spiderB}, $H(T)-\co B(T)\ge\Phi(d)$, where
+\[
+  \Phi(d)=\kappa(d-1)(d-2)+d\bigl(e_1+(d-1)e_2\bigr)-dE_3+(d-2)E_4-\co(d^2-2).
+\]
+Here $\Phi(d+1)-\Phi(d)=2d\bigl(\et-\tfrac{2}{105}\bigr)-\tfrac{319}{210}+\tfrac{17}{2}\et>0$ for $d\ge4$, and $\Phi(4)=-\frac{13}{5}+21\et\approx0.2420>0$.
+
+\emph{Case $d=3$.}
+Now $n-\ell_i-1=\ell_j+\ell_k$ for $\{i,j,k\}=\{1,2,3\}$, $\co B(T)\le7\co=\frac{2}{15}$, and \eqref{eq:spiderH} reads
+\[
+  H(T)=2\kappa+\sum_{i=1}^{3}g_3(\ell_i-1)-\sum_{j<k}E_{\ell_j+\ell_k}+E_{n-2}.
+\]
+We need three values of $g_3$: $g_3(1)=e_1+2e_2=-1+7\et\approx-0.0527$, $g_3(3)=E_3+2e_4=-\frac{11}{6}+\frac{29}{2}\et\approx0.1290$, and
+\begin{equation}\label{eq:g3}
+  g_3(m)\ge g_3(3)\qquad\text{for all }m\ne1 .
+\end{equation}
+Indeed $g_3(0)=4\et$, $g_3(2)=-\frac76+\frac{21}{2}\et\approx0.2544$, and $g_3(m)\ge E_4+2e_6=-\frac{23}{9}+20\et\approx0.1512$ for $m\ge4$.
+Let $t$ be the number of legs of length exactly two.
+
+If $t=3$ then $T=S(2,2,2)$ and $H(T)=\frac{2}{15}=\co B(T)$ by Example~\ref{ex:S222}.
+
+If $t=2$, then $T=S(2,2,\ell)$ with $\ell\ne2$, $n=\ell+5$ and
+$H(T)=2\kappa+2g_3(1)+g_3(\ell-1)-2E_{\ell+2}-E_4+E_{\ell+3}$.
+For $\ell=1$ this equals $2\kappa+2g_3(1)+2e_1-2E_3=\frac23>\frac{2}{15}$.
+For $\ell\ge3$ we use \eqref{eq:g3}, $E_{\ell+2}\le E_5$ and $E_{\ell+3}\ge E_4$:
+\[
+  H(T)\ge2\kappa+2g_3(1)+g_3(3)-2E_5=\tfrac{9}{10}-\tfrac92\et\approx0.2910>\tfrac{2}{15}.
+\]
+
+If $t\le1$, then $\sum_ig_3(\ell_i-1)\ge g_3(1)+2g_3(3)$ by \eqref{eq:g3}, and $E_{\ell_j+\ell_k}\le E_3$, $E_{n-2}\ge E_2$ by \eqref{eq:Ebounds}; hence
+\[
+  H(T)\ge2\kappa+g_3(1)+2g_3(3)-3E_3+E_2=-\tfrac53+15\et\approx0.3634>\tfrac{2}{15}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:onestep}]
+If $T$ is a path (possibly a single vertex) then $H(T)=B(T)=0$.
+Otherwise $T$ is a spider or has at least two branch vertices, and the claim follows from Propositions~\ref{prop:spider} and~\ref{prop:multi}.
+\end{proof}
+
+\begin{remark}[Where $2/105$ comes from]
+In the linearised formula \eqref{eq:lin} the only correction of substantial negative size is $e_2\approx-0.162$; it occurs with a weight $d_u-1\ge2$ exactly when a pendant path of length two hangs from a branch vertex $u$.
+A degree-three vertex carrying three of them receives $2\kappa+3(e_1+2e_2)=-2+18\et\approx0.436$; for $S(2,2,2)$, adding the three small outgoing terms $e_5$ and subtracting the global term $2E_5$ leaves exactly $\frac{2}{15}=\frac{2}{105}\cdot7$.
+All other configurations have room to spare: by Propositions~\ref{prop:multi} and~\ref{prop:spider} and their proofs, $H(T)-\frac{2}{105}B(T)>0.15$ for every tree that is neither a path nor $S(2,2,2)$.
+\end{remark}
+
+\begin{remark}[Machine check]
+Although the proof above is meant to be read and checked by hand, its steps have also been tested by computer on the following finite ranges, in exact arithmetic over $\mathbb{Q}+\mathbb{Q}\et$ with a rational enclosure of $\et$: Lemma~\ref{lem:alt} for $s<60$; all the constants; identity \eqref{eq:lin}, the decomposition of Lemma~\ref{lem:surplus} and the bound of Lemma~\ref{lem:incoming} for all trees on at most $14$ vertices; the bounds $A\ge5$, $\Gamma(u\to p)\ge e_6$ and $\Psi(u)\ge\psi(d_u)$ for all of these trees with at least two branch vertices; and Proposition~\ref{prop:spider}, evaluated through \eqref{eq:spiderH} and \eqref{eq:spiderB}, for all spiders with three legs of at most $41$ edges and with $4\le d\le8$ legs of at most $9$ edges (script \texttt{proofcheck.py}).
+Theorem~\ref{thm:onestep} itself was checked for every tree on at most $\maxn$ vertices (Section~\ref{sec:census}).
+\end{remark}
+
+\begin{remark}[Formalisation in Lean]\label{rem:lean}
+The proof of Theorem~\ref{thm:main} has also been formalised in the proof assistant Lean~4 with the library Mathlib.
+There a tree is a rose tree---a root with a list of subtrees, the root and the order of the children being only a way of writing the tree down---and $X$ is \emph{defined} by the recurrence \eqref{eq:first} together with additivity over components, so that Lemma~\ref{lem:first} itself is not part of the formal proof.
+The list of the statements that have been verified is given in the final section.
+\end{remark}
+
+\section{KC-transformations do not always increase \texorpdfstring{$X$}{X}}\label{sec:kc}
+
+Let $x\ne y$ be vertices of a tree $T$ such that the path $P$ between them is \emph{bare}, i.e.\ all its inner vertices have degree two in $T$, and let $z$ be the neighbour of $y$ on $P$.
+The \emph{KC-transformation} $\KC(T,x,y)$ deletes the edges between $y$ and $N(y)\setminus\{z\}$ and joins $x$ to $N(y)\setminus\{z\}$ instead \cite{Csik,BT,KMMS}; the trees $\KC(T,x,y)$ and $\KC(T,y,x)$ are isomorphic.
+If $x$ or $y$ is a leaf, the result is isomorphic to $T$; otherwise the transformation is called \emph{proper}, and $\KC(T,x,y)$ has exactly one more leaf than $T$.
+Proper KC-transformations generate a graded poset on the trees of order $n$, with the path at the bottom and the star at the top \cite{Csik}.
+Many tree parameters are monotone in this poset, and \cite{KMMS} prove their Theorem~1.4 by showing that the functional $T\mapsto\sum_v\sum_{C\in\cC(T-N[v])}a_{|C|}$ is.
+For $X$ itself this fails.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.85]
+  % T
+  \foreach \i/\x in {1/0,2/1.2,3/2.4,4/3.6,5/4.8} \node[v,label=below:{\small$v_\i$}] (a\i) at (\x,0) {};
+  \draw (a1)--(a2)--(a3)--(a4)--(a5);
+  \node[f] (l1) at (-0.8,0.6) {}; \node[f] (l2) at (-0.8,-0.6) {};
+  \node[f] (l3) at (5.6,0.6) {}; \node[f] (l4) at (5.6,-0.6) {};
+  \draw (l1)--(a1)--(l2); \draw (l3)--(a5)--(l4);
+  \node at (2.4,-1.35) {$T$:\quad $X=\tfrac{73}{15}\approx4.8667$};
+  % arrow
+  \draw[->,thick] (6.5,0)--(7.7,0);
+  \node at (7.1,0.35) {\small $\KC(T,v_2,v_4)$};
+  % T'
+  \begin{scope}[xshift=9.6cm]
+    \node[v,label=below:{\small$v_1$}] (b1) at (0,0) {};
+    \node[v,label=below:{\small$v_2$}] (b2) at (1.2,0) {};
+    \node[v,label=below:{\small$v_5$}] (b5) at (2.4,0) {};
+    \node[v,label=right:{\small$v_3$}] (b3) at (1.2,0.9) {};
+    \node[f,label=right:{\small$v_4$}] (b4) at (1.2,1.8) {};
+    \draw (b1)--(b2)--(b5); \draw (b2)--(b3)--(b4);
+    \node[f] (m1) at (-0.8,0.6) {}; \node[f] (m2) at (-0.8,-0.6) {};
+    \node[f] (m3) at (3.2,0.6) {}; \node[f] (m4) at (3.2,-0.6) {};
+    \draw (m1)--(b1)--(m2); \draw (m3)--(b5)--(m4);
+    \node at (1.2,-1.35) {$T'$:\quad $X=\tfrac{34}{7}\approx4.8571$};
+  \end{scope}
+\end{tikzpicture}
+\caption{A proper KC-transformation that decreases $X$ by $\frac{1}{105}$ (Theorem~\ref{thm:kc}).}
+\label{fig:kc}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kc}]
+Let $T$ and $T'=\KC(T,v_2,v_4)$ be as in the statement; see Figure~\ref{fig:kc}.
+The path $v_2v_3v_4$ is bare and $v_2,v_4$ are not leaves, so the transformation is proper.
+We evaluate $X$ by Lemma~\ref{lem:first}, using $a_2=1$, $a_3=\frac53$, $X(K_{1,3})=\frac52$, $X(S(1,1,2))=\frac{41}{15}$, $X(S(1,1,3))=\frac{13}{4}$, and $X(U)=\frac{85}{21}$ for the tree $U$ obtained from $P_3$ by attaching two leaves to each end (these follow from \eqref{eq:first} in the same way).
+The table lists, for each choice of the first vertex $v$, its multiplicity and the value $1+X(T-N[v])$.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & first vertex & what remains & $1+X(\,\cdot\,)$\\
+\midrule
+$T$  & a leaf ($\times4$) & an isolated vertex and $S(1,1,3)$ & $\frac{21}{4}$\\
+     & $v_1$ or $v_5$ ($\times2$) & $S(1,1,2)$ & $\frac{56}{15}$\\
+     & $v_2$ or $v_4$ ($\times2$) & two isolated vertices and $K_{1,3}$ & $\frac{11}{2}$\\
+     & $v_3$ & two copies of $P_3$ & $\frac{13}{3}$\\
+\midrule
+$T'$ & a leaf other than $v_4$ ($\times4$) & an isolated vertex and $S(1,1,3)$ & $\frac{21}{4}$\\
+     & $v_1$ or $v_5$ ($\times2$) & $P_2$ and $P_3$ & $\frac{11}{3}$\\
+     & $v_2$ & five isolated vertices & $6$\\
+     & $v_3$ & two copies of $P_3$ & $\frac{13}{3}$\\
+     & $v_4$ & $U$ & $\frac{106}{21}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence $9X(T)=21+\frac{112}{15}+11+\frac{13}{3}=\frac{219}{5}$ and $9X(T')=21+\frac{22}{3}+6+\frac{13}{3}+\frac{106}{21}=\frac{306}{7}$, that is, $X(T)=\frac{73}{15}$ and $X(T')=\frac{34}{7}$.
+\end{proof}
+
+Nine is the smallest order at which this happens: by exhaustive computation, for every tree on at most eight vertices every proper KC-transformation strictly increases $X$ (Table~\ref{tab:kc}; script \texttt{kc.py}).
+
+The values in Theorem~\ref{thm:kc} were confirmed by three independent exact computations (the survival polynomials of Section~\ref{sec:fork}, the recurrence \eqref{eq:first} over vertex subsets, and plain enumeration of all $9!$ orders) and by simulation.
+On nine vertices the same computation finds exactly one other decreasing proper KC-transformation: from $S(1,1,1,5)$, with $x$ and $y$ the first and third vertices of the long leg, $X$ drops from $\frac{139}{28}$ to $\frac{521}{105}$.
+In both examples the transformation creates pendant paths of length two, which is exactly the configuration penalised by $e_2<0$ in Section~\ref{sec:proof}.
+Table~\ref{tab:kc} shows that decreasing transformations persist (about $0.6\%$ of all proper transformations for $13\le n\le17$), and that the largest decrease grows with $n$.
+A proper KC-transformation can also leave $X$ unchanged; this happens exactly twice for $n\le17$, both times for $n=10$.
+
+\begin{table}[ht]
+\centering
+\caption{Proper KC-transformations of all trees of order $n$: pairs $\{x,y\}$ of non-leaf vertices joined by a bare path, for one labelled representative of each isomorphism class.}
+\label{tab:kc}
+\input{kc_table.tex}
+\end{table}
+
+\begin{remark}[The functional of \cite{KMMS} is strictly monotone in small cases]\label{rem:nu}
+Theorem~\ref{thm:kc} does not rule out a proof of uniqueness by KC-transformations.
+Let $\nu(T)=\sum_v\sum_{C\in\cC(T-N[v])}a_{|C|}=H(T)-n(1-a_n)$.
+By \cite[Theorem~8.3]{KMMS}, $\nu$ does not decrease under KC-transformations.
+We found that $\nu$ \emph{strictly} increases under each of the $47{,}624$ proper KC-transformations of trees on at most $14$ vertices, by at least $\frac{2}{15}$ (script \texttt{kc\_nu.py}).
+If strict monotonicity of $\nu$ under proper KC-transformations holds in general, then $H(T)>0$ for every tree that is not a path, and the induction of Section~\ref{sec:reduction} gives the uniqueness of the minimiser along the lines of \cite{KMMS}.
+Theorem~\ref{thm:onestep} shows that indeed $H(T)\ge\frac{2}{15}$ for every tree that is not a path, but we do not know how to prove the strict monotonicity of $\nu$ along single transformations.
+\end{remark}
+
+\section{Forked paths and the constant \texorpdfstring{$1-7e^{-2}$}{1-7/e\textasciicircum 2}}\label{sec:fork}
+
+\subsection{Survival polynomials}
+It is convenient to let the vertices arrive at independent uniform random times in $[0,1]$; ordering them by arrival time gives a uniform random order.
+For a rooted tree $R$ with root $r$, let $Q_R(t)$ be the probability that $r$ has \emph{not} been accepted by time $t$ in the greedy process on $R$.
+The following is a finite-tree version of the differential-equation method for deposition processes \cite{PS,KMMS}.
+
+\begin{proposition}\label{prop:surv}
+If $R_1,\dots,R_k$ are the branches of $R$ at $r$, rooted at the neighbours of $r$, then
+\begin{equation}\label{eq:surv}
+  Q_R(t)=1-\int_0^t\prod_{i=1}^{k}Q_{R_i}(s)\,ds ,
+\end{equation}
+an empty product being $1$.
+Consequently, for every tree $T$,
+\begin{equation}\label{eq:Xsurv}
+  X(T)=\sum_{v\in V(T)}\int_0^1\ \prod_{R}Q_R(s)\,ds ,
+\end{equation}
+where the product is over the branches $R$ of $T$ at $v$, rooted at the neighbours of $v$.
+\end{proposition}
+
+\begin{proof}
+Suppose $r$ arrives at time $s$. It is accepted if and only if none of its neighbours has been accepted before.
+Before time $s$ the vertex $r$ is not in the independent set, so up to time $s$ the process inside each branch $R_i$ coincides with the greedy process on $R_i$ alone; the branches use disjoint sets of arrival times and are therefore independent.
+Thus $r$ is accepted with probability $\prod_iQ_{R_i}(s)$ given its arrival time $s$, and integrating over $s\in[0,t]$ gives \eqref{eq:surv}.
+Formula \eqref{eq:Xsurv} is the same computation at $t=1$ for every vertex, combined with linearity of expectation.
+\end{proof}
+
+For a path with $j$ vertices rooted at an end, \eqref{eq:surv} gives $Q=p_j$, where
+\[
+  p_j(t)=\sum_{i=0}^{j}\frac{(-t)^i}{i!},\qquad\text{so that}\qquad 0\le p_j(t)\le1,\quad |p_j(t)-e^{-t}|\le\frac{1}{(j+1)!}\quad(0\le t\le1).
+\]
+For example, if $S_m$ denotes the spider with $m$ legs of length two, then exactly one vertex of each leg is accepted, the centre is accepted with probability $\int_0^1p_2^m$, and \eqref{eq:Xsurv} gives $X(S_m)=m+\int_0^1\bigl(1-t+\tfrac{t^2}{2}\bigr)^m\,dt$; in particular $D(S_3)=\frac{2}{105}$ and $D(S_4)=\frac{214}{2835}$.
+
+\subsection{Proof of Theorem~\ref{thm:fork}}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.8]
+  \node[v,label=below:{\small$c$}] (c) at (0,0) {};
+  \node[v] (u1) at (-0.8,0.6) {}; \node[f] (w1) at (-1.6,1.2) {};
+  \node[v] (u2) at (-0.8,-0.6) {}; \node[f] (w2) at (-1.6,-1.2) {};
+  \draw (c)--(u1)--(w1); \draw (c)--(u2)--(w2);
+  \node[v,label=below:{\small$y_1$}] (y1) at (1,0) {};
+  \node[v,label=below:{\small$y_2$}] (y2) at (2,0) {};
+  \node at (3,0) {$\cdots$};
+  \node[f,label=below:{\small$y_q$}] (yq) at (4,0) {};
+  \draw (c)--(y1)--(y2)--(2.6,0); \draw (3.4,0)--(yq);
+  \node at (1.4,-1.9) {$F_q=S(2,2,q)$};
+  \begin{scope}[xshift=8.2cm]
+    \node[v] (c) at (0,0) {};
+    \node[v] (u1) at (-0.8,0.6) {}; \node[f] (w1) at (-1.6,1.2) {};
+    \node[v] (u2) at (-0.8,-0.6) {}; \node[f] (w2) at (-1.6,-1.2) {};
+    \draw (c)--(u1)--(w1); \draw (c)--(u2)--(w2);
+    \node[v] (y1) at (1,0) {};
+    \node at (2,0) {$\cdots$};
+    \node[v] (y2) at (3,0) {};
+    \node[v] (c2) at (4,0) {};
+    \draw (c)--(y1)--(1.6,0); \draw (2.4,0)--(y2)--(c2);
+    \node[v] (u3) at (4.8,0.6) {}; \node[f] (w3) at (5.6,1.2) {};
+    \node[v] (u4) at (4.8,-0.6) {}; \node[f] (w4) at (5.6,-1.2) {};
+    \draw (c2)--(u3)--(w3); \draw (c2)--(u4)--(w4);
+    \node at (2,-1.9) {the doubly forked path};
+  \end{scope}
+\end{tikzpicture}
+\caption{The forked path and the doubly forked path. In the census of Section~\ref{sec:census}, one of these two trees attains $r_n$ for every $n\ge10$.}
+\label{fig:forks}
+\end{figure}
+
+Label $F_q$ as in Figure~\ref{fig:forks}: the centre $c$, two legs $c\,u_i\,w_i$ ($i=1,2$), and the tail $c\,y_1\dots y_q$.
+Exactly one of $u_i,w_i$ is accepted, so the two short legs contribute exactly $2$ to $X(F_q)$.
+Let $U_0(t)=1-\int_0^tp_2(s)^2ds$ be the survival function of $c$ in the tree formed by $c$ and the two short legs, and $U_k=1-\int_0^tU_{k-1}$ that of $y_k$ in the tree induced by the short legs and $c,y_1,\dots,y_k$.
+By \eqref{eq:Xsurv},
+\begin{equation}\label{eq:XF}
+  X(F_q)=2+\int_0^1p_2^2\,p_q\,dt+\sum_{k=1}^{q}\int_0^1p_{q-k}\,U_{k-1}\,dt .
+\end{equation}
+Write $U_k=e^{-t}+G_k$. Since $e^{-t}=1-\int_0^te^{-s}ds$, we have $G_k=-\int_0^tG_{k-1}$, hence
+\begin{equation}\label{eq:Gbound}
+  |G_k(t)|\le\frac{\|G_0\|_\infty}{k!}\qquad(0\le t\le1,\ k\ge0).
+\end{equation}
+Therefore $W=\sum_{k\ge0}G_k$ converges uniformly on $[0,1]$ and satisfies $W'=G_0'-W$, $W(0)=0$.
+As $G_0'=e^{-t}-p_2^2$, we get $(e^tW)'=1-e^tp_2(t)^2$, and an elementary integration gives
+\[
+  W(t)=e^{-t}(t+19)-\bigl(19-18t+8t^2-2t^3+\tfrac14t^4\bigr).
+\]
+Now let $q\to\infty$ in \eqref{eq:XF}.
+Since $0\le p_j\le1$ and $p_j\to e^{-t}$ uniformly, the first integral tends to $\int_0^1p_2^2e^{-t}dt=3-\frac{29}{4}e^{-1}$.
+In the sum, split $U_{k-1}=e^{-t}+G_{k-1}$.
+The $k$-th term of $\sum_k\int_0^1p_{q-k}G_{k-1}$ is at most $\|G_0\|_\infty/(k-1)!$ in absolute value by \eqref{eq:Gbound}, and tends to $\int_0^1e^{-t}G_{k-1}$; by dominated convergence (for series),
+\[
+  \sum_{k=1}^{q}\int_0^1p_{q-k}\,G_{k-1}\,dt\;\longrightarrow\;\int_0^1e^{-t}W(t)\,dt=\frac{\kappa}{2}+19\lambda-11+\frac{29}{4}e^{-1},
+\]
+where we used $\int_0^1te^{-2t}dt=\frac{\kappa}{2}$ and $\int_0^1e^{-2t}dt=\lambda$.
+For the remaining part, $|p_j-e^{-t}|\le1/(j+1)!$ and $\sum_{j\ge0}\bigl(p_j(t)-e^{-t}\bigr)=te^{-t}$ give
+\[
+  \sum_{k=1}^{q}\int_0^1p_{q-k}\,e^{-t}\,dt=q\lambda+\sum_{j=0}^{q-1}\int_0^1\bigl(p_j-e^{-t}\bigr)e^{-t}\,dt=q\lambda+\frac{\kappa}{2}+o(1).
+\]
+Finally $a_{q+5}=(q+5)\lambda+\kappa+o(1)$ by Lemma~\ref{lem:alt}. Altogether the terms in $e^{-1}$ and in $\kappa$ cancel and
+\[
+  X(F_q)-a_{q+5}\;\longrightarrow\;2+3-11+19\lambda-5\lambda=14\lambda-6=1-7e^{-2}.
+\]
+This proves Theorem~\ref{thm:fork}. \qed
+
+\medskip
+The convergence is very fast and alternating: for $1\le q\le40$ we found that $D(F_q)-(1-7e^{-2})$ has sign $(-1)^{q+1}$, with absolute value below $10^{-8}$ from $q=12$ on and about $6\cdot10^{-41}$ at $q=40$.
+The first values are $D(F_1),\dots,D(F_6)=\frac19,\ \frac{2}{105},\ \frac{1}{15},\ \frac{136}{2835},\ \frac{17}{315},\ \frac{544}{10395}$.
+
+\begin{table}[ht]
+\centering
+\caption{Limiting gains of some families of spiders with long legs, in increasing order.}
+\label{tab:limits}
+\begin{tabular}{@{}lll@{}}
+\toprule
+family & $\lim_{q\to\infty}D$ & value\\
+\midrule
+$S(2,2,q)$ \ (forked end) & $1-7e^{-2}$ & $0.05265302$\\[1pt]
+$S(2,4,q)$ & $\frac{10}{3}-24e^{-2}$ & $0.08528654$\\[1pt]
+$S(2,q,q)$ \ (pendant path of length $2$) & $\frac23e^{-2}$ & $0.09022352$\\[1pt]
+$S(2,3,q)$ & $2-14e^{-2}$ & $0.10530603$\\[1pt]
+$S(q,q,q)$ & $\frac13-e^{-2}-\frac43e^{-3}$ & $0.13161529$\\[1pt]
+$S(2,2,2,q)$ & $18-132e^{-2}$ & $0.13574261$\\[1pt]
+$S(1,2,q)$ & $\frac12-\frac52e^{-2}$ & $0.16166179$\\[1pt]
+$S(3,3,q)$ & $-\frac{41}{3}+49e^{-1}-31e^{-2}$ & $0.16403217$\\[1pt]
+$S(1,q,q)$ \ (pendant leaf) & $\frac14(1-e^{-2})$ & $0.21616618$\\[1pt]
+$S(1,3,q)$ & $-\frac{17}{6}+10e^{-1}-\frac92e^{-2}$ & $0.23645230$\\[1pt]
+$S(1,1,q)$ & $-1+4e^{-1}-e^{-2}$ & $0.33618248$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The price of other local structures}
+The same computation applies to every spider $S(\ell_1,\dots,\ell_r,q,\dots,q)$ with fixed legs $\ell_1,\dots,\ell_r$ and one, two or three long legs.
+One replaces $p_2^2$ by $\prod_ip_{\ell_i}$ (times $e^{-t}$ for each further long leg) in the definition of $U_0$; the vertices of the fixed legs no longer contribute a deterministic amount, but their acceptance probabilities are given by \eqref{eq:surv}--\eqref{eq:Xsurv} with each long leg replaced by the function $e^{-t}$, up to an error tending to $0$.
+All integrals are of polynomials against $e^{-t}$, $e^{-2t}$ or $e^{-3t}$.
+We carried this out with a computer algebra system (script \texttt{limits\_exact.py}); Table~\ref{tab:limits} lists the resulting limits, which agree with the exact gains at $q=40$ to within $2\cdot10^{-40}$.
+We give no further details, and the reader may regard the entries other than the first as computer-assisted.
+For instance, for $S(1,2,q)$ one finds $W(t)=e^{-t}(t+9)-\bigl(9-8t+3t^2-\tfrac12t^3\bigr)$ and the limit $5\lambda-2$.
+
+
+Among these structures the forked end is by far the cheapest way of creating a third leaf; together with the census below, this is the basis for Conjectures~\ref{conj:asym} and~\ref{conj:second}.
+
+
+\begin{table}[!t]
+\centering
+\caption{Exact census. $r_n$ is the minimum of $D(T)/(L(T)-2)$ and $g_n$ the minimum of $D(T)$ over the non-path trees of order $n$. Here $\mathrm{DF}_t$ is the doubly forked path whose two centres are joined by a path with $t$ edges. The exact value of $r_n$ is printed for $n\le16$; all exact values are in the accompanying output files. For comparison, $1-7e^{-2}=0.0526530173\ldots$}
+\label{tab:census}
+\input{census_table.tex}
+\end{table}
+
+\section{An exact census}\label{sec:census}
+
+We computed $X(T)$ exactly for one representative of each isomorphism class of trees on $2\le n\le\maxn$ vertices, $\totaltrees$ trees in total.
+The trees are generated as level sequences by the Wright--Richmond--Odlyzko--McKay algorithm as implemented in NetworkX; the counts agree with OEIS A000055 \cite{OEIS}.
+For each tree, $n!\,X(T)$ is obtained as an integer from \eqref{eq:surv}--\eqref{eq:Xsurv}, with polynomials stored in the basis $t^j/j!$, where all coefficients are integers.
+No floating-point arithmetic is involved in any comparison.
+The implementation was validated against the recurrence \eqref{eq:first} on vertex subsets for all trees with $n\le10$ and, for the examples of Section~\ref{sec:kc}, against the enumeration of all vertex orders.
+
+For every tree in this range the census confirms \eqref{eq:main} and the one-step inequality of Theorem~\ref{thm:onestep}, with equality only for paths and for $S(2,2,2)$.
+Table~\ref{tab:census} lists $r_n$ and $g_n$.
+The following facts hold throughout the range.
+\begin{itemize}[leftmargin=2em]
+\item For every $6\le n\le\maxn$, the minimum gain $g_n$ is attained by the forked path $F_{n-5}$ and by no other tree.
+\item For $n\ge10$, $r_n$ is attained by $F_{n-5}$ if $n$ is odd and by the doubly forked path if $n$ is even; the latter has four leaves, and its gain is numerically very close to $2(1-7e^{-2})$.
+\item Apart from $S(2,2,2)$, the smallest value of $D(T)/(L(T)-2)$ is $\frac{107}{2835}\approx0.0377$, attained only by $S(2,2,2,2)$ on nine vertices; for $n\ge10$ it is at least $\frac{1}{21}$.
+\item For trees with more leaves the normalised gain is larger. For $n=22$ the minimum of $D(T)/(L(T)-2)$ over trees with exactly $L$ leaves is $0.0527$ for $L=3,4$, then $0.0591$, $0.0600$, $0.0612$, $0.0616$, $0.0631$, $0.0711$ for $L=5,\dots,10$, and it increases to $0.5412$ for the star.
+\end{itemize}
+
+
+\section{Open problems}\label{sec:open}
+
+\begin{problem}
+Prove Conjectures~\ref{conj:asym} and~\ref{conj:second}.
+\end{problem}
+
+The one-step inequality cannot give the asymptotic constant as it stands: by \eqref{eq:spiderH} and \eqref{eq:spiderB}, $H(F_q)\to2\kappa+2g_3(1)-E_4=\frac13$ and $B(F_q)=7$, so no inequality $H\ge cB$ with $c>\frac1{21}$ holds for all large trees, and $\frac{1}{21}<1-7e^{-2}$.
+The loss comes from the induction hypothesis $D(C)\ge\frac{2}{105}b(C)$, which is applied to the components $C$ of $T-N[v]$ and is far from the truth for every component that is neither a path nor $S(2,2,2)$.
+A proof would presumably need an induction hypothesis that treats small trees exactly.
+
+\begin{problem}[Many leaves]
+The bound \eqref{eq:main} is linear in the number of leaves, but the extremal trees have three or four.
+Determine
+\[
+  c_\infty=\liminf_{L(T)\to\infty}\frac{X(T)-X(P_{|T|})}{L(T)}.
+\]
+\end{problem}
+Theorem~\ref{thm:main} gives $c_\infty\ge\frac{2}{105}$.
+Periodic constructions give upper bounds: attaching two pendant paths of length two to every vertex of a long path costs $1+\frac14\bigl(1-e^{-14/15}\bigr)-\frac52\lambda\approx0.0709$ per leaf, by a computation with Proposition~\ref{prop:surv}.
+The last item in the list of Section~\ref{sec:census} suggests that $c_\infty>1-7e^{-2}$, but we cannot prove this.
+
+\begin{problem}[A monotone order]
+By Theorem~\ref{thm:kc}, $X$ is not monotone in the KC-poset.
+Is there a natural family of local transformations, connecting every tree to the path, along which $X$ is monotone?
+Which proper KC-transformations decrease $X$?
+Is the functional $\nu$ of Remark~\ref{rem:nu} strictly increasing under every proper KC-transformation?
+\end{problem}
+
+\begin{problem}[Limiting gains]
+Table~\ref{tab:limits} contains some coincidences: $\lim_qD(S(1,2,q))=-e_2$, $\lim_qD(S(2,2,q))=-(e_1+2e_2)=-2e_4$ and $\lim_qD(S(2,3,q))=2\lim_qD(S(2,2,q))$.
+Explain them. Is there a formula for the limiting gain of an arbitrary structure attached to the end of a long path in terms of the errors $e_s$?
+\end{problem}
+
+\section*{Reproducibility and AI disclosure}
+
+The accompanying repository contains the \LaTeX{} source (folder \texttt{paper}) and, in the folder \texttt{code}, the following Python programs (Python $\ge3.11$ with NetworkX; no other dependencies for the exact computations, \texttt{mpmath} for the high-precision comparisons):
+\begin{itemize}[leftmargin=2em]
+\item \texttt{greedy.py}: exact arithmetic for $a_n$, $X(T)$, $H(T)$, $B(T)$; \texttt{selftest.py}: its validation;
+\item \texttt{census.py}: the census of Section~\ref{sec:census}, run as\\
+\texttt{python census.py --min-n 2 --max-n 24 --procs 30}\\
+(about twenty minutes on a $32$-core desktop computer, almost all of it for $n=23,24$);
+\item \texttt{proofcheck.py}: machine check of Section~\ref{sec:proof};
+\item \texttt{kc.py}, \texttt{kc\_verify.py}, \texttt{kc\_n10.py}, \texttt{kc\_nu.py}: Section~\ref{sec:kc};
+\item \texttt{asymptotics.py}, \texttt{limits\_hp.py}, \texttt{limits\_exact.py} (needs SymPy): Section~\ref{sec:fork};
+\item \texttt{extra\_checks.py}, \texttt{paper\_checks.py}: the individual numerical statements in the text;
+\item \texttt{make\_tables.py}: Tables~\ref{tab:kc} and~\ref{tab:census};
+\end{itemize}
+together with their outputs.\repoat
+
+\emph{Formal verification.}
+The folder \texttt{lean} contains the formalisation mentioned in Remark~\ref{rem:lean}: a Lake project of about $2900$ lines (Lean \texttt{v4.37.0-rc2} with the Mathlib release of the same name), checked by running \texttt{lake build}; the final statements are in \texttt{Leaf/Main.lean}.
+The path numbers $a_n$ are defined there by the closed formula of Lemma~\ref{lem:closed}.
+With these definitions Lean verifies, without unproved assumptions and using only its three standard axioms:
+\begin{itemize}[leftmargin=2em]
+\item the recurrence \eqref{eq:pathrec} and the identity $X(P_n)=a_n$;
+\item the alternation and monotonicity of the errors $e_s$ (Lemma~\ref{lem:alt}, without the limit $e_s\to0$, which is not needed) and the numerical estimates of Section~\ref{sec:proof};
+\item Lemmas~\ref{lem:nD}, \ref{lem:lin}, \ref{lem:incoming} and~\ref{lem:surplus};
+\item Proposition~\ref{prop:spider}, and Proposition~\ref{prop:multi} with the constant $0.06$ in place of $0.15$, which suffices;
+\item the inequality of Theorem~\ref{thm:onestep}, and its strictness for every tree that is neither a path nor $S(2,2,2)$;
+\item inequality \eqref{eq:main} for every tree, and $X(T)\ge X(P_n)+\frac{2}{105}$ for every tree that is not a path;
+\item the equality case: equality in \eqref{eq:main} forces $T$ to be a path or to have a vertex with exactly three branches of two vertices each, and it holds for paths and for $S(2,2,2)$ written with its centre as root;
+\item the values $X(T)=\frac{73}{15}$ and $X(T')=\frac{34}{7}$ of Theorem~\ref{thm:kc}.
+\end{itemize}
+The formalisation does not include Lemma~\ref{lem:first}, that is, the passage from the random order to the recurrence, nor the identification of rose trees with trees as graphs: what is formally proved is a statement about the function defined by \eqref{eq:first}.
+Nor does it include the definition of KC-transformations, Theorem~\ref{thm:fork}, or the census.
+
+\emph{AI disclosure.}
+The author guided the search for the conjecture that is proved here as Theorem~\ref{thm:main}, working with AI language models: ChatGPT (OpenAI) for an earlier version of this manuscript and Claude (Anthropic) for the present one.
+The mathematical proofs were generated by these models.
+
+\begin{thebibliography}{99}
+
+\bibitem{BT}
+B.~Bollob\'as and M.~Tyomkyn, Walks and paths in trees, \emph{J. Graph Theory} \textbf{70} (2012), 54--66.
+
+\bibitem{CHT}
+H.-H.~Chern, H.-K.~Hwang and T.-H.~Tsai, Random unfriendly seating arrangement in a dining table, \emph{Adv. in Appl. Math.} \textbf{65} (2015), 38--64; arXiv:1406.0614.
+
+\bibitem{Csik}
+P.~Csikv\'ari, On a poset of trees, \emph{Combinatorica} \textbf{30} (2010), 125--137.
+
+\bibitem{FB}
+J.~Fairfax-Ball, Greedy uniformity on trees: exact obstruction and near-uniform spiders, preprint, 2026, arXiv:2610.02276.
+
+\bibitem{Flory}
+P.~J.~Flory, Intramolecular reaction between neighboring substituents of vinyl polymers, \emph{J. Amer. Chem. Soc.} \textbf{61} (1939), 1518--1521.
+
+\bibitem{FS}
+D.~Freedman and L.~Shepp, An unfriendly seating arrangement (Problem 62-3), \emph{SIAM Rev.} \textbf{4} (1962), 150.
+
+\bibitem{FR}
+H.~D.~Friedman and D.~Rothman, Solution to Problem 62-3: An unfriendly seating arrangement, \emph{SIAM Rev.} \textbf{6} (1964), 180--182.
+
+\bibitem{KMMS}
+M.~Krivelevich, T.~M\'esz\'aros, P.~Michaeli and C.~Shikhelman, Greedy maximal independent sets via local limits, \emph{Random Structures Algorithms} \textbf{64} (2024), 986--1015; arXiv:1907.07216.
+
+\bibitem{OEIS}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A000055, \url{https://oeis.org/A000055}.
+
+\bibitem{PS}
+M.~D.~Penrose and A.~Sudbury, Exact and approximate results for deposition and annihilation processes on graphs, \emph{Ann. Appl. Probab.} \textbf{15} (2005), 853--889.
+
+\bibitem{Pip}
+N.~Pippenger, Random sequential adsorption on graphs, \emph{SIAM J. Discrete Math.} \textbf{2} (1989), 393--401.
+
+\end{thebibliography}
+
+\end{document}

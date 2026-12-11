@@ -1,0 +1,31 @@
+⚠ [18355/18377] Replayed Leaf.Tree
+⚠ [18357/18377] Replayed Leaf.Defs
+⚠ [18359/18377] Replayed Leaf.NumFacts
+⚠ [18361/18377] Replayed Leaf.Greedy
+⚠ [18363/18377] Replayed Leaf.Linear
+⚠ [18365/18377] Replayed Leaf.Threads
+⚠ [18367/18377] Replayed Leaf.OneStep
+⚠ [18369/18377] Replayed Leaf.Paths
+⚠ [18371/18377] Replayed Leaf.Main
+info: Leaf/Main.lean:71:0: 'Leaf.leaf_stability_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Main.lean:72:0: 'Leaf.leaf_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Main.lean:73:0: 'Leaf.path_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Main.lean:74:0: 'Leaf.path_value'' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Main.lean:75:0: 'Leaf.path_unique_minimiser' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Main.lean:76:0: 'Leaf.equality_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Main.lean:77:0: 'Leaf.equality_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18373/18377] Replayed Leaf.Sanity
+info: Leaf/Sanity.lean:28:0: (349 / 105, 349 / 105)
+info: Leaf/Sanity.lean:30:0: 117 / 35
+info: Leaf/Sanity.lean:32:0: 73 / 15
+info: Leaf/Sanity.lean:33:0: 34 / 7
+info: Leaf/Sanity.lean:36:0: 139 / 28
+info: Leaf/Sanity.lean:37:0: 139 / 28
+info: Leaf/Sanity.lean:39:0: [0, 1, 1, 5 / 3, 2, 37 / 15, 26 / 9, 349 / 105]
+info: Leaf/Sanity.lean:40:0: [1, 1, 5 / 3, 2, 37 / 15, 26 / 9, 349 / 105]
+info: Leaf/Sanity.lean:42:0: (2, 4)
+info: Leaf/Sanity.lean:83:0: 'Leaf.s222_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Sanity.lean:84:0: 'Leaf.kc_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18375/18377] Replayed Leaf
+Build completed successfully (18377 jobs).
+[lake build: exit 0]

@@ -1,0 +1,22 @@
+n=8  T = spider(1,1,5)   edges [(0, 1), (0, 5), (1, 2), (2, 3), (2, 4), (5, 6), (6, 7)]
+      KC w.r.t. x=1, y=5 (z=0)  ->  T' =    edges [(0, 1), (0, 5), (1, 2), (1, 6), (2, 3), (2, 4), (6, 7)]
+      leaves: 3 -> 4
+      polynomial method : X(T) = 131/32, X(T') = 983/240, difference 1/480
+      subset recurrence : X(T) = 131/32, X(T') = 983/240
+      all 8! orders     : X(T) = 131/32, X(T') = 983/240
+      Monte Carlo (2e6) : X(T) ~ 4.0937, X(T') ~ 4.0955
+n=9  T = spider(1,1,1,5)   edges [(0, 1), (0, 6), (1, 2), (2, 3), (2, 4), (2, 5), (6, 7), (7, 8)]
+      KC w.r.t. x=1, y=6 (z=0)  ->  T' =    edges [(0, 1), (0, 6), (1, 2), (1, 7), (2, 3), (2, 4), (2, 5), (7, 8)]
+      leaves: 4 -> 5
+      polynomial method : X(T) = 139/28, X(T') = 521/105, difference -1/420
+      subset recurrence : X(T) = 139/28, X(T') = 521/105
+      all 9! orders     : X(T) = 139/28, X(T') = 521/105
+      Monte Carlo (2e6) : X(T) ~ 4.9655, X(T') ~ 4.9630
+n=9  T = deg3[legs [1, 1]; links [4]] + deg3[legs [1, 1]; links [4]]   edges [(0, 1), (0, 5), (1, 2), (2, 3), (2, 4), (5, 6), (6, 7), (6, 8)]
+      KC w.r.t. x=1, y=5 (z=0)  ->  T' =    edges [(0, 1), (0, 5), (1, 2), (1, 6), (2, 3), (2, 4), (6, 7), (6, 8)]
+      leaves: 4 -> 5
+      polynomial method : X(T) = 73/15, X(T') = 34/7, difference -1/105
+      subset recurrence : X(T) = 73/15, X(T') = 34/7
+      all 9! orders     : X(T) = 73/15, X(T') = 34/7
+      Monte Carlo (2e6) : X(T) ~ 4.8673, X(T') ~ 4.8583
+cases printed: 3

@@ -1,0 +1,38 @@
+e_1..e_7 : [0.27067057, -0.16166179, 0.07267252, -0.02632651, 0.0080078, -0.00210234, 0.00048594]
+E_1..E_7 : [0.27067057, 0.10900877, 0.18168129, 0.15535478, 0.16336258, 0.16126025, 0.16174619]
+Lemma (alternation, decreasing magnitude of e_s): verified for s < 60
+identities: e_1 = 2 eps,  e_1 + 2 e_2 = 2 e_4 = -(1 - 7 eps): -1 + 7*eps (~-0.05265302)
+kappa + e_2 = 0 + 1*eps (~0.13533528)
+
+-- constants --
+g_3(1) = -1 + 7*eps (~-0.05265302)
+g_3(3) = -11/6 + 29/2*eps (~0.12902827)
+psi(3) = -215/63 + 27*eps (~0.24135423)    E_5 = -28/15 + 15*eps (~0.16336258)
+Phi(4) = -13/5 + 21*eps (~0.24204095)
+spider d=3: H(1,1,0) = 2/3 + 0*eps (~0.66666667) | bound (1,1,m>=2): 9/10 + -9/2*eps (~0.29099123) | bound k<=1: -5/3 + 15*eps (~0.36336258)
+
+-- per-tree checks --
+n= 2 trees=     1  equality cases (non-path)=0  min slack with >=2 branch vertices=-
+n= 3 trees=     1  equality cases (non-path)=0  min slack with >=2 branch vertices=-
+n= 4 trees=     2  equality cases (non-path)=0  min slack with >=2 branch vertices=-
+n= 5 trees=     3  equality cases (non-path)=0  min slack with >=2 branch vertices=-
+n= 6 trees=     6  equality cases (non-path)=0  min slack with >=2 branch vertices=3.104762
+n= 7 trees=    11  equality cases (non-path)=1  min slack with >=2 branch vertices=2.285714
+n= 8 trees=    23  equality cases (non-path)=0  min slack with >=2 branch vertices=1.466667
+n= 9 trees=    47  equality cases (non-path)=0  min slack with >=2 branch vertices=0.926984
+n=10 trees=   106  equality cases (non-path)=0  min slack with >=2 branch vertices=0.380952
+n=11 trees=   235  equality cases (non-path)=0  min slack with >=2 branch vertices=0.395062
+n=12 trees=   551  equality cases (non-path)=0  min slack with >=2 branch vertices=0.401129
+n=13 trees=  1301  equality cases (non-path)=0  min slack with >=2 branch vertices=0.399769
+n=14 trees=  3159  equality cases (non-path)=0  min slack with >=2 branch vertices=0.400043
+lower bound proved for >=2 branch vertices: 2(psi(3)-E_5) = 0.155983
+
+-- spiders --
+3-leg spiders with <= 41 edges per leg: only equality at (1,1,1); next smallest slack 0.168254 at m=(1, 1, 3)
+d=4: min slack 0.336508 at m=(1, 1, 1, 1)  (proved bound Phi(d)=0.242041)
+d=5: min slack 0.922751 at m=(1, 1, 1, 1, 1)  (proved bound Phi(d)=0.803645)
+d=6: min slack 1.743171 at m=(1, 1, 1, 1, 1, 1)  (proved bound Phi(d)=1.597823)
+d=7: min slack 2.796249 at m=(1, 1, 1, 1, 1, 1, 1)  (proved bound Phi(d)=2.624578)
+d=8: min slack 4.081905 at m=(1, 1, 1, 1, 1, 1, 1, 1)  (proved bound Phi(d)=3.883907)
+
+ALL CHECKS PASSED

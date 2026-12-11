@@ -1,0 +1,28 @@
+# Local tools and working files that are not part of the publication
+/_local/
+/tex-engine/
+
+# Lean / Lake build output (run `lake exe cache get` and `lake build` to recreate it)
+.lake/
+
+# Python
+__pycache__/
+*.pyc
+
+# LaTeX build files. The .log files in code/ are results and are kept.
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+/paper/*.toc
+/paper/*.xdv
+/paper/*.fls
+/paper/*.fdb_latexmk
+/paper/*.synctex.gz
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Working notes of the literature search (not part of the repository)
+/research_notes/
+/reports/

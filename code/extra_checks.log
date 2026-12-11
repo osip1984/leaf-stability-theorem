@@ -1,0 +1,19 @@
+ten smallest values of D/(L-2) over all non-path trees with n <= 14:
+   2/105                  0.01904762  n=7 L=3  spider(2,2,2)
+   107/2835               0.03774250  n=9 L=4  spider(2,2,2,2)
+   1/21                   0.04761905  n=10 L=4  deg3[legs [2, 2]; links [1]] + deg3[legs [2, 2]; links [1]]
+   136/2835               0.04797178  n=9 L=3  spider(2,2,4)
+   4189/85050             0.04925338  n=12 L=4  deg3[legs [2, 2]; links [3]] + deg3[legs [2, 2]; links [3]]
+   48887/935550           0.05225482  n=14 L=4  deg3[legs [2, 2]; links [5]] + deg3[legs [2, 2]; links [5]]
+   544/10395              0.05233285  n=11 L=3  spider(2,2,6)
+   106702/2027025         0.05263971  n=13 L=3  spider(2,2,8)
+   57472/1091475          0.05265535  n=14 L=3  spider(2,2,9)
+   64/1215                0.05267490  n=11 L=5  spider(2,2,2,2,2)
+q=11  D(F_q) - (1-7e^-2) = 5.5627e-8
+q=12  D(F_q) - (1-7e^-2) = -7.6636e-9
+q=13  D(F_q) - (1-7e^-2) = 9.8597e-10
+q=20  D(F_q) - (1-7e^-2) = -1.1681e-16
+q=40  D(F_q) - (1-7e^-2) = -6.0799e-41
+sign of D(F_q) - (1-7e^-2) equals (-1)^(q+1) for 1 <= q <= 40: True
+j=1 pendant 2-paths per spine vertex: gain per period 0.07120654, per leaf 0.07120654  (formula per leaf 0.07120436)
+j=2 pendant 2-paths per spine vertex: gain per period 0.14171791, per leaf 0.07085896  (formula per leaf 0.07085892)

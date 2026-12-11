@@ -1,0 +1,6 @@
+n=9  spider(1,1,1,5)  --KC-->  deg3[legs [2, 2]; links [1]] + deg4[legs [1, 1, 1]; links [1]]   X: 139/28 -> 521/105  (change -1/420)
+n=9  deg3[legs [1, 1]; links [4]] + deg3[legs [1, 1]; links [4]]  --KC-->  deg3[legs [1, 1]; links [1]] + deg3[legs [1, 1]; links [1]] + deg3[legs [2]; links [1, 1]]   X: 73/15 -> 34/7  (change -1/105)
+n=10  deg3[legs [1, 1]; links [4]] + deg3[legs [1, 2]; links [4]]  --KC-->  deg3[legs [1, 1]; links [1]] + deg3[legs [1, 2]; links [1]] + deg3[legs [2]; links [1, 1]]   X: 11477/2240 -> 11477/2240  (change 0)
+n=10  spider(1,1,1,1,5)  --KC-->  deg3[legs [2, 2]; links [1]] + deg5[legs [1, 1, 1, 1]; links [1]]   X: 24697/4200 -> 1763/300  (change -1/280)
+n=10  deg3[legs [1, 1]; links [4]] + deg4[legs [1, 1, 1]; links [4]]  --KC-->  deg3[legs [1, 1]; links [1]] + deg3[legs [2]; links [1, 1]] + deg4[legs [1, 1, 1]; links [1]]   X: 3013/525 -> 4811/840  (change -7/600)
+n=10  deg3[legs [1, 1]; links [3]] + deg3[legs [2, 2]; links [3]]  --KC-->  deg3[legs [1, 1]; links [1]] + deg4[legs [2, 2, 2]; links [1]]   X: 5597/1120 -> 5597/1120  (change 0)
