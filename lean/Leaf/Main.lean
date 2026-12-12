@@ -14,7 +14,9 @@ Setting (see `Tree.lean` and `Greedy.lean`).
 This file states the theorem for the function `X`.  That `X t` is the expected size of the
 greedy independent set of the tree `t` under a uniformly random vertex order (Lemma 2.1
 itself) is proved in `Random.lean` and `Bridge.lean`; the correspondence between `T` and
-Mathlib's `SimpleGraph` trees, and the theorem stated for graphs, are in `Graph.lean`.
+Mathlib's `SimpleGraph` trees, and the theorem stated for graphs, are in `Graph.lean`; the
+equality case for graphs, and Theorem 1.1 of the paper as a single statement
+(`leaf_stability_theorem`), are in `Equality.lean`.
 -/
 import Leaf.Paths
 

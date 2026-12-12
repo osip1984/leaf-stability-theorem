@@ -1,10 +1,15 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{tikz}
 \usepackage[margin=1.2in]{geometry}
 \usepackage[hidelinks]{hyperref}
+% Title, author and keywords recorded in the PDF file itself (used by repositories and indexers).
+\hypersetup{pdftitle={A sharp leaf-dependent stability theorem for random greedy independent sets on trees},
+  pdfauthor={Xavier Cort\'es},
+  pdfkeywords={trees, random greedy algorithm, maximal independent set, random sequential adsorption, stability, KC-transformation, generalised tree shift}}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -35,12 +40,19 @@
 % Address of the public repository (GitHub). Leave it empty until the repository exists;
 % once it is set, it is printed in the section ``Reproducibility and AI disclosure''.
 \newcommand*{\repourl}{https://github.com/osip1984/leaf-stability-theorem}
-\newcommand*{\repoat}{\ifx\repourl\empty\else\par The repository is at \expandafter\url\expandafter{\repourl}.\fi}
+% Release of the repository that corresponds to this version of the paper (a git tag), and address
+% of its archived copy (a DOI link). Leave them empty until they exist; when they are set, they are
+% printed after the address of the repository.
+\newcommand*{\reporelease}{}
+\newcommand*{\archiveurl}{}
+\newcommand*{\repoat}{\ifx\repourl\empty\else\par The repository is at \expandafter\url\expandafter{\repourl}.%
+  \ifx\reporelease\empty\else\ This version of the paper corresponds to the release \texttt{\reporelease} of the repository.\fi
+  \ifx\archiveurl\empty\else\ A permanent copy of that release is archived at \expandafter\url\expandafter{\archiveurl}.\fi\fi}
 
 \title[Leaf-dependent stability for random greedy independent sets]{A sharp leaf-dependent stability theorem for random greedy independent sets on trees}
 \author{Xavier Cort\'es}
 \email{xavi1984@gmail.com}
-\date{10 December 2026. Research draft, not peer reviewed; see the AI disclosure at the end.}
+\date{12 December 2026. Research draft, not peer reviewed; see the AI disclosure at the end.}
 \subjclass[2020]{05C05, 05C69, 05C80, 60C05, 68W20}
 \keywords{trees, random greedy algorithm, maximal independent set, random sequential adsorption, stability, KC-transformation, generalised tree shift}
 
@@ -605,7 +617,8 @@ Theorem~\ref{thm:onestep} itself was checked for every tree on at most $\maxn$ v
 The proof of Theorem~\ref{thm:main} has also been formalised in the proof assistant Lean~4 with the library Mathlib, in two layers.
 In the first one a tree is a rose tree---a root with a list of subtrees, the root and the order of the children being only a way of writing the tree down---and $X$ is \emph{defined} by the recurrence \eqref{eq:first} together with additivity over components; the arguments of Sections~\ref{sec:reduction} and~\ref{sec:proof} are formalised for this function.
 In the second one the greedy algorithm is defined on an arbitrary finite graph, $X(G)$ is the average of the size of its output over all the orders of the vertices, and Lemma~\ref{lem:first} is proved; it is then shown that every finite tree in the sense of Mathlib (a connected acyclic simple graph) can be written as a rose tree, and that the function of the first layer is the average of the second.
-Inequality \eqref{eq:main} is thus verified as a statement about the random greedy algorithm on graphs.
+It is also shown that a rose tree determines the graph up to isomorphism, which gives the equality case.
+Theorem~\ref{thm:main} and Corollary~\ref{cor:unique} are thus verified, as they are stated, for the random greedy algorithm on graphs.
 The list of the statements that have been verified is given in the final section.
 \end{remark}
 
@@ -916,9 +929,36 @@ The accompanying repository contains the \LaTeX{} source (folder \texttt{paper})
 together with their outputs.\repoat
 
 \emph{Formal verification.}
-The folder \texttt{lean} contains the formalisation mentioned in Remark~\ref{rem:lean}: a Lake project of about $4700$ lines (Lean \texttt{v4.37.0-rc2} with the Mathlib release of the same name), checked by running \texttt{lake build}; the final statements are in \texttt{Leaf/Main.lean} for rose trees and in \texttt{Leaf/Graph.lean} for graphs.
+The folder \texttt{lean} contains the formalisation mentioned in Remark~\ref{rem:lean}: a Lake project of about $5600$ lines (Lean \texttt{v4.37.0-rc2} with the Mathlib release of the same name; the exact revisions of the dependencies are recorded in \texttt{lake-manifest.json}), checked by running \texttt{lake build}, whose output is kept in \texttt{build\_log.txt}.
 The path numbers $a_n$ are defined there by the closed formula of Lemma~\ref{lem:closed}.
-Everything listed below is verified without unproved assumptions and using only the three standard axioms of Lean.
+Everything listed below is verified without unproved assumptions (the sources contain no \texttt{sorry}) and using only the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}), as reported by the command \texttt{\#print axioms}.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+statement & name in the formalisation (file of \texttt{lean/Leaf})\\
+\midrule
+Lemma~\ref{lem:first} & \texttt{expGreedy\_rec}, \texttt{expGreedy\_union} (\texttt{Random.lean})\\
+recurrence \eqref{eq:pathrec} & \texttt{a\_rec} (\texttt{NumFacts.lean})\\
+$X(P_n)=a_n$ & \texttt{X\_chain} (\texttt{Paths.lean}), \texttt{expGreedy\_pathGraph} (\texttt{Graph.lean})\\
+Lemma~\ref{lem:alt} & \texttt{e\_sign}, \texttt{u\_anti} (\texttt{NumFacts.lean})\\
+Lemma~\ref{lem:nD} & \texttt{size\_mul\_D} (\texttt{Greedy.lean})\\
+Lemma~\ref{lem:HB} & \texttt{csum\_eq} (\texttt{Greedy.lean}), \texttt{Bq\_eq} (\texttt{Linear.lean})\\
+Theorem~\ref{thm:onestep} & \texttt{onestep}, \texttt{onestep\_strict} (\texttt{OneStep.lean})\\
+Lemma~\ref{lem:lin} & \texttt{H\_lin} (\texttt{Linear.lean})\\
+Lemma~\ref{lem:incoming} & \texttt{thread\_bound} (\texttt{NumFacts.lean})\\
+Lemma~\ref{lem:surplus} & \texttt{onestep\_formula} (\texttt{Threads.lean})\\
+Proposition~\ref{prop:multi} & \texttt{psi\_bound} (\texttt{NumFacts.lean}), \texttt{Psi3\_two} (\texttt{OneStep.lean})\\
+Proposition~\ref{prop:spider} & \texttt{spider\_nonneg}, \texttt{spider\_pos} (\texttt{NumFacts.lean})\\
+Theorem~\ref{thm:main}, rose trees & \texttt{leaf\_stability}, \texttt{equality\_case} (\texttt{Main.lean})\\
+Theorem~\ref{thm:main} & \texttt{leaf\_stability\_theorem} (\texttt{Equality.lean})\\
+Corollary~\ref{cor:unique} & \texttt{pathGraph\_minimises} (\texttt{Graph.lean}), \texttt{eq\_pathGraph\_iff\_iso}, \texttt{gap\_of\_not\_iso\_pathGraph}, \texttt{gap\_eq\_iff\_iso\_spider} (\texttt{Equality.lean})\\
+values in Theorem~\ref{thm:kc} & \texttt{X\_kcT}, \texttt{X\_kcT'}, \texttt{kc\_decreases} (\texttt{Sanity.lean})\\
+\bottomrule
+\end{tabular}
+\caption{The statements of the paper and their names in the Lean formalisation.}\label{tab:lean}
+\end{table}
+
 For the function $X$ defined on rose trees by the recurrence \eqref{eq:first}, Lean verifies:
 \begin{itemize}[leftmargin=2em]
 \item the recurrence \eqref{eq:pathrec} and the identity $X(P_n)=a_n$;
@@ -930,7 +970,7 @@ For the function $X$ defined on rose trees by the recurrence \eqref{eq:first}, L
 \item the equality case: equality in \eqref{eq:main} forces $T$ to be a path or to have a vertex with exactly three branches of two vertices each, and it holds for paths and for $S(2,2,2)$;
 \item the values $X(T)=\frac{73}{15}$ and $X(T')=\frac{34}{7}$ of Theorem~\ref{thm:kc}.
 \end{itemize}
-The passage from the algorithm to this function is verified as well (files \texttt{Random.lean}, \texttt{Bridge.lean} and \texttt{Graph.lean}).
+The passage from the algorithm to this function is verified as well (files \texttt{Random.lean}, \texttt{Bridge.lean}, \texttt{Graph.lean} and \texttt{Equality.lean}).
 There a graph is a finite set of vertices with an adjacency relation, the algorithm processes a list of the vertices, and $X(G)$ is defined as the average of the size of the set it produces over the $|V(G)|!$ orders of the vertices, so that no probability theory is needed.
 Lean verifies:
 \begin{itemize}[leftmargin=2em]
@@ -938,10 +978,13 @@ Lean verifies:
 \item Lemma~\ref{lem:first} for every finite graph: the recurrence \eqref{eq:first}, and additivity over parts of the graph with no edges between them;
 \item that, for every graph which is a given rose tree, the average $X(G)$ is the value at that rose tree of the function defined by the recurrence; in particular this value, and likewise the number of vertices, the degrees and the number of leaves, do not depend on the root or on the order of the children;
 \item that every finite tree in the sense of Mathlib (a connected acyclic simple graph) is a rose tree in this sense, for any choice of the root;
-\item hence, for every such tree $G$ with $n$ vertices: inequality \eqref{eq:main}, where $L(G)$ is the number of vertices of degree one and $X(P_n)=a_n$ is the value for the path graph of Mathlib; $X(G)=a_n$ if all the degrees are at most two; and $X(G)\ge a_n+\frac{2}{105}$ if some vertex has degree at least three.
+\item that, conversely, two graphs which are the same rose tree are isomorphic; hence a finite tree has all its degrees at most two if and only if it is isomorphic to the path graph of Mathlib on the same number of vertices;
+\item hence Theorem~\ref{thm:main} as it is stated: for every such tree $G$ with $n\ge2$ vertices, inequality \eqref{eq:main} holds, where $L(G)$ is the number of vertices of degree one and $P_n$ is the path graph of Mathlib, and equality holds if and only if $G$ is isomorphic to $P_n$ or to $S(2,2,2)$; here $S(2,2,2)$ is an explicit graph on seven vertices, which is proved to be a tree;
+\item Corollary~\ref{cor:unique}: $X(G)\ge X(P_n)$ for every such tree $G$ with $n$ vertices, with equality if and only if $G$ is isomorphic to $P_n$; otherwise $X(G)\ge X(P_n)+\frac{2}{105}$, with equality if and only if $G$ is isomorphic to $S(2,2,2)$.
 \end{itemize}
-The description of the equality case is verified in the form given in the first list, for rose trees; it has not been restated for graphs.
-The formalisation does not include the definition of KC-transformations, Theorem~\ref{thm:fork}, or the census.
+Table~\ref{tab:lean} gives the names of these statements in the formalisation.
+The statement of Theorem~\ref{thm:main} in Lean (\texttt{leaf\_stability\_theorem}) involves, besides notions of Mathlib (finite simple graphs, trees, degrees, the path graph and isomorphisms of graphs), only the definitions of the algorithm and of the average $X(G)$, in \texttt{Random.lean}, and of the graph $S(2,2,2)$, in \texttt{Equality.lean}; to rely on the formal proof it is enough to check that these definitions and that statement say what is intended.
+The formalisation does not include the definition of KC-transformations (of Theorem~\ref{thm:kc}, only the two values are verified), the results of Section~\ref{sec:fork}, or the census.
 
 \emph{AI disclosure.}
 The author guided the search for the conjecture that is proved here as Theorem~\ref{thm:main}, working with AI language models: ChatGPT (OpenAI) for an earlier version of this manuscript and Claude (Anthropic) for the present one.

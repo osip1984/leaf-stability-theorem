@@ -20,7 +20,7 @@ of the paper.
 
 | folder | content |
 | --- | --- |
-| `paper/` | `leaf_stability_theorem.pdf` (18 pages) and its LaTeX source (amsart), which `\input`s three generated fragments: `numbers.tex`, `census_table.tex`, `kc_table.tex` |
+| `paper/` | `leaf_stability_theorem.pdf` (19 pages) and its LaTeX source (amsart), which `\input`s three generated fragments: `numbers.tex`, `census_table.tex`, `kc_table.tex` |
 | `code/` | the Python programs behind every number in the paper, with their outputs |
 | `lean/` | a Lean 4 + Mathlib formalisation of Theorem 1.1 (see "Lean formalisation" below) |
 | `tools/` | a static check of the LaTeX source |
@@ -80,7 +80,9 @@ the source.
 
 - Theorem 1.1 (and the one-step inequality behind it): written proof, exhaustive exact
   verification for all 63,242,255 trees with at most 24 vertices, and a formal proof checked by
-  Lean 4 (with the caveats listed under "Lean formalisation").
+  Lean 4, stated for graphs and including the equality case (see "Lean formalisation").
+- Corollary 1.2 (the path is the unique minimiser; uniform gap `2/105`): follows from
+  Theorem 1.1; also proved in Lean.
 - Theorem 1.3 (KC-transformations can decrease X): explicit 9-vertex example, verified by hand
   and by three independent exact computations; the two values 73/15 and 34/7 are also proved
   in Lean.
@@ -91,7 +93,7 @@ the source.
 
 ## Lean formalisation
 
-`lean/` is a Lake project (Lean `v4.37.0-rc2`, Mathlib tag `v4.37.0-rc2`), about 4,700 lines.
+`lean/` is a Lake project (Lean `v4.37.0-rc2`, Mathlib tag `v4.37.0-rc2`), about 5,600 lines.
 It builds with no `sorry`, and `#print axioms` reports only the three standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`) for every result listed below.
 
@@ -111,12 +113,21 @@ It builds with no `sorry`, and `#print axioms` reports only the three standard a
 | `Leaf/Bridge.lean` | `X t` is that average for every graph that is the rose tree `t`; every rose tree is such a graph; `X` does not depend on the root |
 | `Leaf/Graph.lean` | every finite tree of Mathlib (`SimpleGraph.IsTree`) is a rose tree; the theorem stated for graphs |
 | `Leaf/SanityGraph.lean` | the algorithm evaluated on small graphs (`#guard` tests); equality for `S(2,2,2)` with any root |
+| `Leaf/Equality.lean` | a rose tree determines its graph up to isomorphism; `S(2,2,2)` as a graph; the equality case, Theorem 1.1 and Corollary 1.2 stated for graphs |
 
 The formalisation has two layers. The files up to `Main.lean` prove the theorem for the function
 `X` *defined* on rose trees by the first-vertex recurrence (Lemma 2.1 of the paper).
-`Random.lean`, `Bridge.lean` and `Graph.lean` were added afterwards, without changing those
-proofs: they define the algorithm itself, prove that the recurrence computes its expected output,
-and restate the theorem for graphs.
+`Random.lean`, `Bridge.lean`, `Graph.lean` and `Equality.lean` were added afterwards, without
+changing those proofs: they define the algorithm itself, prove that the recurrence computes its
+expected output, and restate the theorem for graphs.
+
+The final statement is `leaf_stability_theorem` in `Leaf/Equality.lean`: Theorem 1.1 of the paper
+for Mathlib's graphs. Besides notions of Mathlib (finite simple graphs, `IsTree`, `degree`,
+`pathGraph`, graph isomorphism `≃g`), it involves only three definitions of this project: the
+algorithm `greedy` and the average `expGreedy` (`Leaf/Random.lean`), and the graph `spider222`
+(`Leaf/Equality.lean`). To rely on the formal proof it is enough to check that these definitions
+and that statement say what is intended; Lean checks the rest. Table 5 of the paper lists the
+Lean name of every numbered statement.
 
 Statements for rose trees (`Leaf/Main.lean`, `Leaf/Sanity.lean`):
 
@@ -130,7 +141,7 @@ Statements for rose trees (`Leaf/Main.lean`, `Leaf/Sanity.lean`):
 - `X_kcT`, `X_kcT'`, `kc_decreases`: the values 73/15 and 34/7 of Theorem 1.3.
 
 Statements for the algorithm and for graphs (`Leaf/Random.lean`, `Leaf/Bridge.lean`,
-`Leaf/Graph.lean`). A graph is a vertex type with an adjacency relation, restricted to a finite
+`Leaf/Graph.lean`, `Leaf/Equality.lean`). A graph is a vertex type with an adjacency relation, restricted to a finite
 set `S` of vertices; `greedy adj l` runs the algorithm on the list `l`; `expGreedy adj S` is the
 average of the size of the result over the `|S|!` orderings of `S` (a finite average: Mathlib's
 probability theory is not used).
@@ -152,16 +163,30 @@ probability theory is not used).
   `expGreedy_of_degree_le_two`: `E(G) = a_n` for a tree with all degrees at most two;
 - `pathGraph_minimises`, `path_unique_minimiser_graph`: the path graph minimises `E` among the
   trees with the same number of vertices, and a tree with a vertex of degree at least three has
-  `E(G) ≥ a_n + 2/105`.
+  `E(G) ≥ a_n + 2/105`;
+- `Rep.nonempty_iso`: two graphs that are the same rose tree are isomorphic;
+  `degree_le_two_iff_iso_pathGraph`: a finite tree has all degrees at most two if and only if it
+  is isomorphic to Mathlib's `pathGraph` on the same number of vertices;
+- `spider222`, `isTree_spider222`, `rep_spider222`: the spider `S(2,2,2)` as a graph on `Fin 7`;
+  it is a tree, and it is the rose tree `s222`;
+- `equality_case_graph`, `equality_iff_path_or_spider`: for a Mathlib tree `G`, equality holds
+  if and only if `G` is isomorphic to the path graph or to `spider222`;
+- **`leaf_stability_theorem`**: Theorem 1.1 as it is stated in the paper. For a Mathlib tree `G`
+  with `n ≥ 2` vertices, `E(G) - E(P_n) ≥ (2/105)(L - 2)`, and equality holds if and only if `G`
+  is isomorphic to `pathGraph n` or to `spider222`; `spider222_equality`: equality does hold
+  for `spider222`;
+- `eq_pathGraph_iff_iso`, `gap_of_not_iso_pathGraph`, `gap_eq_iff_iso_spider`: Corollary 1.2.
+  `E(G) = E(P_n)` if and only if `G` is isomorphic to the path graph; otherwise
+  `E(G) ≥ E(P_n) + 2/105`, with equality if and only if `G` is isomorphic to `spider222`.
 
 What is **not** formalised:
 
-- The description of the equality case (`equality_case`) is proved for rose trees and has not
-  been restated for `SimpleGraph`; nor is it proved that a tree with all degrees at most two is
-  isomorphic to a path graph.
-- Theorem 1.4 (the limit `1 - 7e⁻²`), Table 3, the census and the conjectures.
-- That the second tree of Theorem 1.3 is a KC-transformation of the first (only the two
-  values are proved).
+- Theorem 1.4 (the limit `1 - 7e⁻²`) and the rest of Section 6, Table 3, the census and the
+  conjectures.
+- The definition of KC-transformations, and hence that the second tree of Theorem 1.3 is a
+  KC-transformation of the first (only the two values are proved).
+- The limit `e_s → 0` in Lemma 2.3 (it is not needed), and the constant `0.15` of
+  Proposition 4.4 (Lean proves it with `0.06`, which suffices).
 
 To check it: install [elan](https://github.com/leanprover/elan), then in `lean/` run
 `lake exe cache get` (downloads the prebuilt Mathlib, several GB) and `lake build`.

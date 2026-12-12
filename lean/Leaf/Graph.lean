@@ -24,9 +24,9 @@ vertices, of the size of the greedy independent set.
 `Rep.invariants` shows that `X` and the statistics of the theorem do not depend on the root
 or on the order of the children chosen to write a tree down.
 
-What is not transferred to graphs: the description of the equality case (the spider
-`S(2,2,2)`), which stays as a statement about rose trees (`equality_case` in `Main.lean`),
-and the fact that a tree with all degrees at most two is isomorphic to a path graph.
+The description of the equality case (the spider `S(2,2,2)`), the fact that a tree with all
+degrees at most two is isomorphic to a path graph, and Theorem 1.1 of the paper as a single
+statement about graphs are in `Equality.lean`.
 -/
 import Leaf.Main
 import Leaf.Bridge

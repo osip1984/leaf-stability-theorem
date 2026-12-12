@@ -54,8 +54,10 @@ for m in re.finditer(r"\\cite(?:\[[^\]]*\])?\{([^}]+)\}", body):
         if k.strip() not in bib: errs.append("undefined cite " + k)
 # alignment tabs: & count per tabular row
 for m in re.finditer(r"\\begin\{tabular\}\{([^\n]*)\}\n(.*?)\\end\{tabular\}", body, re.S):
-    spec = re.sub(r"@\{[^}]*\}", "", m.group(1))
-    ncol = len(re.findall(r"[lcr]", spec))
+    grp = r"\{(?:[^{}]|\{[^{}]*\})*\}"
+    spec = re.sub(r"[@!><]" + grp, "", m.group(1))      # @{...}, >{...}, <{...} are not columns
+    spec = re.sub(r"[pmb]" + grp, "P", spec)             # p{width} is one column
+    ncol = len(re.findall(r"[lcrP]", spec))
     for row in m.group(2).split("\\\\"):
         r = re.sub(r"\\(toprule|midrule|bottomrule)", "", row).strip()
         r = re.sub(r"\[\d+pt\]", "", r).strip()
