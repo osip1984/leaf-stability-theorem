@@ -91,7 +91,7 @@ the source.
 
 ## Lean formalisation
 
-`lean/` is a Lake project (Lean `v4.37.0-rc2`, Mathlib tag `v4.37.0-rc2`), about 2,900 lines.
+`lean/` is a Lake project (Lean `v4.37.0-rc2`, Mathlib tag `v4.37.0-rc2`), about 4,700 lines.
 It builds with no `sorry`, and `#print axioms` reports only the three standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`) for every result listed below.
 
@@ -105,10 +105,20 @@ It builds with no `sorry`, and `#print axioms` reports only the three standard a
 | `Leaf/Threads.lean` | threads and Lemma 4.3 (`H - (2/105) B` as a sum of local surpluses) |
 | `Leaf/OneStep.lean` | the one-step inequality (path / spider / at least two branch vertices), the theorem, strictness |
 | `Leaf/Paths.lean` | `X = a_n` on paths; leaves and `b = L - 2` |
-| `Leaf/Main.lean` | the final statements |
+| `Leaf/Main.lean` | the final statements, for rose trees |
 | `Leaf/Sanity.lean` | evaluator checks against the Python values; `S(2,2,2)` and the 9-vertex example |
+| `Leaf/Random.lean` | the random greedy algorithm on a finite graph, the average `expGreedy` of the size of its output over all orderings of the vertices, Lemma 2.1 (first-vertex recurrence) and additivity |
+| `Leaf/Bridge.lean` | `X t` is that average for every graph that is the rose tree `t`; every rose tree is such a graph; `X` does not depend on the root |
+| `Leaf/Graph.lean` | every finite tree of Mathlib (`SimpleGraph.IsTree`) is a rose tree; the theorem stated for graphs |
+| `Leaf/SanityGraph.lean` | the algorithm evaluated on small graphs (`#guard` tests); equality for `S(2,2,2)` with any root |
 
-Main statements (`Leaf/Main.lean`, `Leaf/Sanity.lean`):
+The formalisation has two layers. The files up to `Main.lean` prove the theorem for the function
+`X` *defined* on rose trees by the first-vertex recurrence (Lemma 2.1 of the paper).
+`Random.lean`, `Bridge.lean` and `Graph.lean` were added afterwards, without changing those
+proofs: they define the algorithm itself, prove that the recurrence computes its expected output,
+and restate the theorem for graphs.
+
+Statements for rose trees (`Leaf/Main.lean`, `Leaf/Sanity.lean`):
 
 - `leaf_stability_excess`: `X(T) - a_n ≥ (2/105) ∑_v (deg v - 2)⁺` for every tree `T`;
 - `leaf_stability`: `X(T) - a_n ≥ (2/105)(L - 2)` for `n ≥ 2`, `L` the number of leaves;
@@ -119,17 +129,39 @@ Main statements (`Leaf/Main.lean`, `Leaf/Sanity.lean`):
   give equality;
 - `X_kcT`, `X_kcT'`, `kc_decreases`: the values 73/15 and 34/7 of Theorem 1.3.
 
+Statements for the algorithm and for graphs (`Leaf/Random.lean`, `Leaf/Bridge.lean`,
+`Leaf/Graph.lean`). A graph is a vertex type with an adjacency relation, restricted to a finite
+set `S` of vertices; `greedy adj l` runs the algorithm on the list `l`; `expGreedy adj S` is the
+average of the size of the result over the `|S|!` orderings of `S` (a finite average: Mathlib's
+probability theory is not used).
+
+- `greedy_independent`, `greedy_maximal`: the algorithm returns a maximal independent set;
+- `expGreedy_rec`, `expGreedy_union`: Lemma 2.1 for every finite graph, that is,
+  `E(G) = 1 + (1/|V|) ∑_v E(G - N[v])`, and additivity over parts with no edges between them;
+- `expGreedy_eq_X`: if the graph on `S` is the rose tree `t` (predicate `Rep`), then
+  `expGreedy adj S = X t`; `exists_rep`: every rose tree is a graph in this sense;
+- `X_eq_of_rep`, `Rep.invariants`: `X`, the number of vertices, the number of leaves and the
+  degree statistics do not depend on the root or on the order of the children;
+  `s222_equality_any_root`: equality for `S(2,2,2)` written with any root;
+- `exists_rep_of_isTree`: every finite tree in the sense of Mathlib (`SimpleGraph.IsTree`,
+  connected and acyclic) is a rose tree, for any choice of the root;
+- `leaf_stability_graph`: for a Mathlib tree `G` with `n ≥ 2` vertices,
+  `E(G) - a_n ≥ (2/105)(L - 2)`, `L` the number of vertices of degree one;
+  `leaf_stability_excess_graph`: the same with `∑_v (deg v - 2)⁺`;
+- `expGreedy_pathGraph`: `E(P_n) = a_n` for Mathlib's `pathGraph`;
+  `expGreedy_of_degree_le_two`: `E(G) = a_n` for a tree with all degrees at most two;
+- `pathGraph_minimises`, `path_unique_minimiser_graph`: the path graph minimises `E` among the
+  trees with the same number of vertices, and a tree with a vertex of degree at least three has
+  `E(G) ≥ a_n + 2/105`.
+
 What is **not** formalised:
 
-- `X` is *defined* in Lean by the first-vertex recurrence (Lemma 2.1 of the paper). That this
-  recurrence computes the expected size of the greedy independent set for a uniformly random
-  vertex order is not proved in Lean, and there is no link to Mathlib's `SimpleGraph`.
-  The definition was compared with the exact Python values on several trees (`Sanity.lean`).
+- The description of the equality case (`equality_case`) is proved for rose trees and has not
+  been restated for `SimpleGraph`; nor is it proved that a tree with all degrees at most two is
+  isomorphic to a path graph.
 - Theorem 1.4 (the limit `1 - 7e⁻²`), Table 3, the census and the conjectures.
 - That the second tree of Theorem 1.3 is a KC-transformation of the first (only the two
   values are proved).
-- Equality for `S(2,2,2)` is proved for the tree rooted at its centre, not for every way of
-  writing that tree as a term.
 
 To check it: install [elan](https://github.com/leanprover/elan), then in `lean/` run
 `lake exe cache get` (downloads the prebuilt Mathlib, several GB) and `lake build`.

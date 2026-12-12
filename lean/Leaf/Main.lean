@@ -11,9 +11,10 @@ Setting (see `Tree.lean` and `Greedy.lean`).
 * `a n` is given in closed form in `Defs.lean`; `X_chain` and `X_path` below show that it is
   the value of `X` on the path with `n` vertices.
 
-What is NOT formalised here: that the recurrence defining `X` computes the expected size of
-the greedy independent set under a uniformly random vertex order (Lemma 2.1 itself), and the
-correspondence between `T` and Mathlib's `SimpleGraph` trees.
+This file states the theorem for the function `X`.  That `X t` is the expected size of the
+greedy independent set of the tree `t` under a uniformly random vertex order (Lemma 2.1
+itself) is proved in `Random.lean` and `Bridge.lean`; the correspondence between `T` and
+Mathlib's `SimpleGraph` trees, and the theorem stated for graphs, are in `Graph.lean`.
 -/
 import Leaf.Paths
 

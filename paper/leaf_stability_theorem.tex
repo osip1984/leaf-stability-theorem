@@ -56,7 +56,7 @@ We prove the quantitative strengthening
 where $L(T)$ is the number of leaves, and show that equality holds only for paths and for the seven-vertex spider with three legs of length two.
 In particular the path is the unique minimiser, and every other tree exceeds it by at least $2/105$.
 The proof is short and self-contained (it reproves the theorem of Krivelevich et al.); it rests on an exact expansion of $X(P_s)$ around its linear asymptote, which turns a one-step induction into a local counting argument.
-Starting from the first-vertex recurrence for $X$, it has been formalised in the proof assistant Lean~4.
+It has been formalised in the proof assistant Lean~4, starting from the definition of the algorithm on a uniformly random order of the vertices.
 We also show that $X$ is not monotone under KC-transformations (generalised tree shifts), contrary to what was expected in the literature as a route to uniqueness: proper KC-transformations can \emph{decrease} $X$, the smallest examples having nine vertices.
 Finally, the constant $2/105$ appears to be a small-order phenomenon: we prove that for a long path with a forked end the gain over the path tends to $1-7e^{-2}\approx 0.0527$, and an exact census of all trees on at most $\maxn$ vertices (more than $\totalmillions$ million of them) suggests that this is the optimal constant asymptotically and that the forked path is always the unique runner-up.
 \end{abstract}
@@ -602,8 +602,10 @@ Theorem~\ref{thm:onestep} itself was checked for every tree on at most $\maxn$ v
 \end{remark}
 
 \begin{remark}[Formalisation in Lean]\label{rem:lean}
-The proof of Theorem~\ref{thm:main} has also been formalised in the proof assistant Lean~4 with the library Mathlib.
-There a tree is a rose tree---a root with a list of subtrees, the root and the order of the children being only a way of writing the tree down---and $X$ is \emph{defined} by the recurrence \eqref{eq:first} together with additivity over components, so that Lemma~\ref{lem:first} itself is not part of the formal proof.
+The proof of Theorem~\ref{thm:main} has also been formalised in the proof assistant Lean~4 with the library Mathlib, in two layers.
+In the first one a tree is a rose tree---a root with a list of subtrees, the root and the order of the children being only a way of writing the tree down---and $X$ is \emph{defined} by the recurrence \eqref{eq:first} together with additivity over components; the arguments of Sections~\ref{sec:reduction} and~\ref{sec:proof} are formalised for this function.
+In the second one the greedy algorithm is defined on an arbitrary finite graph, $X(G)$ is the average of the size of its output over all the orders of the vertices, and Lemma~\ref{lem:first} is proved; it is then shown that every finite tree in the sense of Mathlib (a connected acyclic simple graph) can be written as a rose tree, and that the function of the first layer is the average of the second.
+Inequality \eqref{eq:main} is thus verified as a statement about the random greedy algorithm on graphs.
 The list of the statements that have been verified is given in the final section.
 \end{remark}
 
@@ -914,9 +916,10 @@ The accompanying repository contains the \LaTeX{} source (folder \texttt{paper})
 together with their outputs.\repoat
 
 \emph{Formal verification.}
-The folder \texttt{lean} contains the formalisation mentioned in Remark~\ref{rem:lean}: a Lake project of about $2900$ lines (Lean \texttt{v4.37.0-rc2} with the Mathlib release of the same name), checked by running \texttt{lake build}; the final statements are in \texttt{Leaf/Main.lean}.
+The folder \texttt{lean} contains the formalisation mentioned in Remark~\ref{rem:lean}: a Lake project of about $4700$ lines (Lean \texttt{v4.37.0-rc2} with the Mathlib release of the same name), checked by running \texttt{lake build}; the final statements are in \texttt{Leaf/Main.lean} for rose trees and in \texttt{Leaf/Graph.lean} for graphs.
 The path numbers $a_n$ are defined there by the closed formula of Lemma~\ref{lem:closed}.
-With these definitions Lean verifies, without unproved assumptions and using only its three standard axioms:
+Everything listed below is verified without unproved assumptions and using only the three standard axioms of Lean.
+For the function $X$ defined on rose trees by the recurrence \eqref{eq:first}, Lean verifies:
 \begin{itemize}[leftmargin=2em]
 \item the recurrence \eqref{eq:pathrec} and the identity $X(P_n)=a_n$;
 \item the alternation and monotonicity of the errors $e_s$ (Lemma~\ref{lem:alt}, without the limit $e_s\to0$, which is not needed) and the numerical estimates of Section~\ref{sec:proof};
@@ -924,11 +927,21 @@ With these definitions Lean verifies, without unproved assumptions and using onl
 \item Proposition~\ref{prop:spider}, and Proposition~\ref{prop:multi} with the constant $0.06$ in place of $0.15$, which suffices;
 \item the inequality of Theorem~\ref{thm:onestep}, and its strictness for every tree that is neither a path nor $S(2,2,2)$;
 \item inequality \eqref{eq:main} for every tree, and $X(T)\ge X(P_n)+\frac{2}{105}$ for every tree that is not a path;
-\item the equality case: equality in \eqref{eq:main} forces $T$ to be a path or to have a vertex with exactly three branches of two vertices each, and it holds for paths and for $S(2,2,2)$ written with its centre as root;
+\item the equality case: equality in \eqref{eq:main} forces $T$ to be a path or to have a vertex with exactly three branches of two vertices each, and it holds for paths and for $S(2,2,2)$;
 \item the values $X(T)=\frac{73}{15}$ and $X(T')=\frac{34}{7}$ of Theorem~\ref{thm:kc}.
 \end{itemize}
-The formalisation does not include Lemma~\ref{lem:first}, that is, the passage from the random order to the recurrence, nor the identification of rose trees with trees as graphs: what is formally proved is a statement about the function defined by \eqref{eq:first}.
-Nor does it include the definition of KC-transformations, Theorem~\ref{thm:fork}, or the census.
+The passage from the algorithm to this function is verified as well (files \texttt{Random.lean}, \texttt{Bridge.lean} and \texttt{Graph.lean}).
+There a graph is a finite set of vertices with an adjacency relation, the algorithm processes a list of the vertices, and $X(G)$ is defined as the average of the size of the set it produces over the $|V(G)|!$ orders of the vertices, so that no probability theory is needed.
+Lean verifies:
+\begin{itemize}[leftmargin=2em]
+\item that the set produced by the algorithm is independent and maximal;
+\item Lemma~\ref{lem:first} for every finite graph: the recurrence \eqref{eq:first}, and additivity over parts of the graph with no edges between them;
+\item that, for every graph which is a given rose tree, the average $X(G)$ is the value at that rose tree of the function defined by the recurrence; in particular this value, and likewise the number of vertices, the degrees and the number of leaves, do not depend on the root or on the order of the children;
+\item that every finite tree in the sense of Mathlib (a connected acyclic simple graph) is a rose tree in this sense, for any choice of the root;
+\item hence, for every such tree $G$ with $n$ vertices: inequality \eqref{eq:main}, where $L(G)$ is the number of vertices of degree one and $X(P_n)=a_n$ is the value for the path graph of Mathlib; $X(G)=a_n$ if all the degrees are at most two; and $X(G)\ge a_n+\frac{2}{105}$ if some vertex has degree at least three.
+\end{itemize}
+The description of the equality case is verified in the form given in the first list, for rose trees; it has not been restated for graphs.
+The formalisation does not include the definition of KC-transformations, Theorem~\ref{thm:fork}, or the census.
 
 \emph{AI disclosure.}
 The author guided the search for the conjecture that is proved here as Theorem~\ref{thm:main}, working with AI language models: ChatGPT (OpenAI) for an earlier version of this manuscript and Claude (Anthropic) for the present one.
