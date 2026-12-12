@@ -37,21 +37,19 @@
 \tikzset{v/.style={circle,draw,inner sep=1.3pt,fill=white},
          f/.style={circle,draw,inner sep=1.3pt,fill=black}}
 
-% Address of the public repository (GitHub). Leave it empty until the repository exists;
-% once it is set, it is printed in the section ``Reproducibility and AI disclosure''.
+% Address of the public repository (GitHub), and DOI link of the archived copy of the paper
+% (Zenodo: the DOI of ``all versions'', which always leads to the latest one). Both are printed in
+% the section ``Reproducibility and AI disclosure''; an empty value prints nothing.
 \newcommand*{\repourl}{https://github.com/osip1984/leaf-stability-theorem}
-% Release of the repository that corresponds to this version of the paper (a git tag), and address
-% of its archived copy (a DOI link). Leave them empty until they exist; when they are set, they are
-% printed after the address of the repository.
-\newcommand*{\reporelease}{}
-\newcommand*{\archiveurl}{}
-\newcommand*{\repoat}{\ifx\repourl\empty\else\par The repository is at \expandafter\url\expandafter{\repourl}.%
-  \ifx\reporelease\empty\else\ This version of the paper corresponds to the release \texttt{\reporelease} of the repository.\fi
-  \ifx\archiveurl\empty\else\ A permanent copy of that release is archived at \expandafter\url\expandafter{\archiveurl}.\fi\fi}
+\newcommand*{\archiveurl}{https://doi.org/10.5281/zenodo.25134953}
+\newcommand*{\repoat}{\par
+  \ifx\repourl\empty\else The repository is at \expandafter\url\expandafter{\repourl}. \fi
+  \ifx\archiveurl\empty\else This paper is archived at \expandafter\url\expandafter{\archiveurl}, an address that always leads to its latest version.\fi}
 
 \title[Leaf-dependent stability for random greedy independent sets]{A sharp leaf-dependent stability theorem for random greedy independent sets on trees}
 \author{Xavier Cort\'es}
 \email{xavi1984@gmail.com}
+\thanks{\copyright\ 2026 Xavier Cort\'es. This article is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), \url{https://creativecommons.org/licenses/by/4.0/}. It is archived at \url{https://doi.org/10.5281/zenodo.25134953}.}
 \date{12 December 2026. Research draft, not peer reviewed; see the AI disclosure at the end.}
 \subjclass[2020]{05C05, 05C69, 05C80, 60C05, 68W20}
 \keywords{trees, random greedy algorithm, maximal independent set, random sequential adsorption, stability, KC-transformation, generalised tree shift}
