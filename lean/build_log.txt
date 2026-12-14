@@ -1,29 +1,48 @@
-⚠ [18355/18387] Built Leaf.Defs (5.9s)
+⚠ [18355/18387] Built Leaf.Defs (6.3s)
 ⚠ [18356/18387] Ran Leaf.Defs:irArts
-⚠ [18357/18387] Built Leaf.Random (6.0s)
+⚠ [18357/18387] Built Leaf.Random (6.6s)
+info: Leaf/Random.lean:623:0: 'Leaf.greedy_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Random.lean:624:0: 'Leaf.greedy_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Random.lean:625:0: 'Leaf.expGreedy_union' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18358/18387] Ran Leaf.Random:irArts
-⚠ [18359/18387] Built Leaf.Tree (6.4s)
+⚠ [18359/18387] Built Leaf.Tree (6.7s)
 ⚠ [18360/18387] Ran Leaf.Tree:irArts
-⚠ [18361/18387] Built Leaf.NumFacts (5.6s)
+⚠ [18361/18387] Built Leaf.NumFacts (6.5s)
+info: Leaf/NumFacts.lean:785:0: 'Leaf.a_rec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/NumFacts.lean:786:0: '_private.Leaf.NumFacts.0.Leaf.u_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/NumFacts.lean:787:0: '_private.Leaf.NumFacts.0.Leaf.e_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/NumFacts.lean:788:0: 'Leaf.thread_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/NumFacts.lean:789:0: 'Leaf.psi_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/NumFacts.lean:790:0: 'Leaf.spider_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/NumFacts.lean:791:0: 'Leaf.spider_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18362/18387] Ran Leaf.NumFacts:irArts
-⚠ [18363/18387] Built Leaf.Greedy (4.1s)
+⚠ [18363/18387] Built Leaf.Greedy (4.8s)
+info: Leaf/Greedy.lean:179:0: 'Leaf.T.csum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Greedy.lean:180:0: 'Leaf.T.size_mul_D' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18364/18387] Ran Leaf.Greedy:irArts
-⚠ [18365/18387] Built Leaf.Bridge (5.8s)
+⚠ [18365/18387] Built Leaf.Bridge (6.4s)
 info: Leaf/Bridge.lean:615:0: 'Leaf.expGreedy_rec' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Bridge.lean:616:0: 'Leaf.expGreedy_eq_X' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Bridge.lean:617:0: 'Leaf.X_eq_of_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Bridge.lean:618:0: 'Leaf.exists_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Bridge.lean:619:0: 'Leaf.X_eq_expGreedy' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18366/18387] Ran Leaf.Bridge:irArts
-⚠ [18367/18387] Built Leaf.Linear (5.9s)
+⚠ [18367/18387] Built Leaf.Linear (6.6s)
+info: Leaf/Linear.lean:225:0: 'Leaf.T.H_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Linear.lean:226:0: 'Leaf.T.Bq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18368/18387] Ran Leaf.Linear:irArts
-⚠ [18369/18387] Built Leaf.Threads (4.3s)
+⚠ [18369/18387] Built Leaf.Threads (6.5s)
+info: Leaf/Threads.lean:292:0: 'Leaf.T.onestep_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18370/18387] Ran Leaf.Threads:irArts
-⚠ [18371/18387] Built Leaf.OneStep (4.4s)
+⚠ [18371/18387] Built Leaf.OneStep (6.4s)
+info: Leaf/OneStep.lean:700:0: 'Leaf.T.Psi3_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/OneStep.lean:701:0: 'Leaf.T.onestep' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/OneStep.lean:702:0: 'Leaf.T.onestep_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18372/18387] Ran Leaf.OneStep:irArts
-⚠ [18373/18387] Built Leaf.Paths (3.0s)
+⚠ [18373/18387] Built Leaf.Paths (5.8s)
+info: Leaf/Paths.lean:178:0: 'Leaf.T.X_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18374/18387] Ran Leaf.Paths:irArts
-⚠ [18375/18387] Built Leaf.Main (3.0s)
+⚠ [18375/18387] Built Leaf.Main (5.6s)
 info: Leaf/Main.lean:74:0: 'Leaf.leaf_stability_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Main.lean:75:0: 'Leaf.leaf_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Main.lean:76:0: 'Leaf.path_value' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -32,7 +51,7 @@ info: Leaf/Main.lean:78:0: 'Leaf.path_unique_minimiser' depends on axioms: [prop
 info: Leaf/Main.lean:79:0: 'Leaf.equality_case' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Main.lean:80:0: 'Leaf.equality_path' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18376/18387] Ran Leaf.Main:irArts
-⚠ [18377/18387] Built Leaf.Sanity (5.8s)
+⚠ [18377/18387] Built Leaf.Sanity (6.5s)
 info: Leaf/Sanity.lean:28:0: (349 / 105, 349 / 105)
 info: Leaf/Sanity.lean:30:0: 117 / 35
 info: Leaf/Sanity.lean:32:0: 73 / 15
@@ -44,8 +63,10 @@ info: Leaf/Sanity.lean:40:0: [1, 1, 5 / 3, 2, 37 / 15, 26 / 9, 349 / 105]
 info: Leaf/Sanity.lean:42:0: (2, 4)
 info: Leaf/Sanity.lean:83:0: 'Leaf.s222_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Sanity.lean:84:0: 'Leaf.kc_decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Sanity.lean:85:0: 'Leaf.X_kcT' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Sanity.lean:86:0: 'Leaf.X_kcT'' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18378/18387] Ran Leaf.Sanity:irArts
-⚠ [18379/18387] Built Leaf.Graph (6.0s)
+⚠ [18379/18387] Built Leaf.Graph (6.8s)
 info: Leaf/Graph.lean:463:0: 'Leaf.exists_rep_of_isTree' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Graph.lean:464:0: 'Leaf.Rep.invariants' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Graph.lean:465:0: 'Leaf.leaf_stability_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -53,11 +74,12 @@ info: Leaf/Graph.lean:466:0: 'Leaf.leaf_stability_excess_graph' depends on axiom
 info: Leaf/Graph.lean:467:0: 'Leaf.expGreedy_pathGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Graph.lean:468:0: 'Leaf.pathGraph_minimises' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Graph.lean:469:0: 'Leaf.path_unique_minimiser_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Leaf/Graph.lean:470:0: 'Leaf.expGreedy_of_degree_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18380/18387] Ran Leaf.Graph:irArts
-⚠ [18381/18387] Built Leaf.SanityGraph (12s)
+⚠ [18381/18387] Built Leaf.SanityGraph (15s)
 info: Leaf/SanityGraph.lean:89:0: 'Leaf.s222_equality_any_root' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18382/18387] Ran Leaf.SanityGraph:irArts
-⚠ [18383/18387] Built Leaf.Equality (7.4s)
+⚠ [18383/18387] Built Leaf.Equality (9.0s)
 info: Leaf/Equality.lean:846:0: 'Leaf.Rep.nonempty_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Equality.lean:847:0: 'Leaf.rep_spider222' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Equality.lean:848:0: 'Leaf.isTree_spider222' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -70,7 +92,7 @@ info: Leaf/Equality.lean:854:0: 'Leaf.gap_of_not_iso_pathGraph' depends on axiom
 info: Leaf/Equality.lean:855:0: 'Leaf.eq_pathGraph_iff_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Leaf/Equality.lean:856:0: 'Leaf.gap_eq_iff_iso_spider' depends on axioms: [propext, Classical.choice, Quot.sound]
 ⚠ [18384/18387] Ran Leaf.Equality:irArts
-⚠ [18385/18387] Built Leaf (3.8s)
+⚠ [18385/18387] Built Leaf (4.1s)
 ⚠ [18386/18387] Ran Leaf:irArts
 Build completed successfully (18387 jobs).
 [lake build: exit 0]

@@ -619,3 +619,7 @@ theorem expGreedy_lunion (As : List (Finset V))
 end Expectation
 
 end Leaf
+
+#print axioms Leaf.greedy_maximal
+#print axioms Leaf.greedy_independent
+#print axioms Leaf.expGreedy_union

@@ -1,7 +1,7 @@
 path numbers: recurrence == closed form for n < 40
 enumeration: counts match OEIS A000055 and classes are distinct for n <= 14
 X(T): survival polynomials == brute force for all trees with n <= 10
-H, B: formulas (10),(11) == definitions for all trees with 2 <= n <= 11
+H, B: formulas (8),(9) == definitions for all trees with 2 <= n <= 11
 4 1/2 0.5 L=3 viol=0 [0, 1, 1, 1]
 5 4/15 0.26666666666666666 L=3 viol=0 [0, 1, 2, 1, 1]
 6 1/9 0.1111111111111111 L=3 viol=0 [0, 1, 2, 1, 2, 1]

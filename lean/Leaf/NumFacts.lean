@@ -781,3 +781,11 @@ theorem spider_pos (ls : List ℕ) (hd : 3 ≤ ls.length) (hpos : ∀ ℓ ∈ ls
   spider_pos_aux ls hd hpos hne
 
 end Leaf
+
+#print axioms Leaf.a_rec
+#print axioms Leaf.u_anti
+#print axioms Leaf.e_sign
+#print axioms Leaf.thread_bound
+#print axioms Leaf.psi_bound
+#print axioms Leaf.spider_nonneg
+#print axioms Leaf.spider_pos

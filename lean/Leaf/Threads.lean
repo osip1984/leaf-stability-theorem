@@ -288,3 +288,5 @@ theorem onestep_formula (t : T) (hn : 2 ≤ t.size) :
 end T
 
 end Leaf
+
+#print axioms Leaf.T.onestep_formula

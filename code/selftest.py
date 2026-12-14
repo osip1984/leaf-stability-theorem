@@ -33,9 +33,9 @@ for n in range(2, 12):
     for lay in layouts(n):
         par = parents_from_layout(lay)
         assert HB_formula(par) == HB_definition(par), lay
-print("H, B: formulas (10),(11) == definitions for all trees with 2 <= n <= 11")
+print("H, B: formulas (8),(9) == definitions for all trees with 2 <= n <= 11")
 
-# 5. small census (compare with Table 1 of the draft)
+# 5. small census (compare with Table 4 of the paper)
 t0 = time.time()
 for n in range(4, 14):
     best = None

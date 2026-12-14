@@ -175,3 +175,6 @@ theorem stability_of_onestep (h1 : ∀ t : T, c0 * Bq t ≤ H t) (t : T) :
 end T
 
 end Leaf
+
+#print axioms Leaf.T.csum_eq
+#print axioms Leaf.T.size_mul_D

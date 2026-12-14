@@ -467,3 +467,4 @@ end Leaf
 #print axioms Leaf.expGreedy_pathGraph
 #print axioms Leaf.pathGraph_minimises
 #print axioms Leaf.path_unique_minimiser_graph
+#print axioms Leaf.expGreedy_of_degree_le_two

@@ -98,7 +98,8 @@ the source.
 
 `lean/` is a Lake project (Lean `v4.37.0-rc2`, Mathlib tag `v4.37.0-rc2`), about 5,600 lines.
 It builds with no `sorry`, and `#print axioms` reports only the three standard axioms
-(`propext`, `Classical.choice`, `Quot.sound`) for every result listed below.
+(`propext`, `Classical.choice`, `Quot.sound`) for every result listed below and in Table 5 of the
+paper: the commands are at the end of the files, and `lean/build_log.txt` records their answers.
 
 | file | content |
 | --- | --- |
@@ -193,7 +194,8 @@ What is **not** formalised:
 
 To check it: install [elan](https://github.com/leanprover/elan), then in `lean/` run
 `lake exe cache get` (downloads the prebuilt Mathlib, several GB) and `lake build`.
-`lean/build_log.txt` is the output of the last full build. On Windows, keep the repository in a
+`lean/build_log.txt` is the output of the last full build of the files in `lean/`; its last line
+says which repeated lines of lake's output were left out. On Windows, keep the repository in a
 short path: the build recorded there was run from a short folder because Mathlib's build tree did
 not fit under a long one.
 

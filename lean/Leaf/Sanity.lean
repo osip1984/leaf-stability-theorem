@@ -82,3 +82,5 @@ end Leaf
 
 #print axioms Leaf.s222_equality
 #print axioms Leaf.kc_decreases
+#print axioms Leaf.X_kcT
+#print axioms Leaf.X_kcT'

@@ -216,7 +216,7 @@ def degrees_sizes(par):
 
 
 def HB_formula(par):
-    """(H, B) from the edge-split formulas (10) and (11) of the paper."""
+    """(H, B) from the edge-split formulas (8) and (9) of the paper."""
     n = len(par)
     deg, size = degrees_sizes(par)
     H = n * (1 - a(n))

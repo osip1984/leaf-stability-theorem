@@ -1,5 +1,5 @@
 /-
-Sections 4.4-4.6 of the paper: the one-step inequality `H ≥ (2/105) B`, by cases on the
+Sections 4.4 and 4.5 of the paper: the one-step inequality `H ≥ (2/105) B`, by cases on the
 number of branch vertices (none: a path; one: a spider; at least two), and the stability
 theorem that follows from it.
 -/
@@ -547,7 +547,7 @@ theorem H_Bq_single : H (node []) = 0 ∧ Bq (node []) = 0 := by
     rw [hv]
     simp [size_node]
 
-/-- Proposition 3.3 (one-step inequality): `H(T) ≥ (2/105) B(T)` for every tree. -/
+/-- Theorem 3.3 (one-step inequality): `H(T) ≥ (2/105) B(T)` for every tree. -/
 theorem onestep (t : T) : c0 * Bq t ≤ H t := by
   by_cases hn : 2 ≤ t.size
   · have hf := onestep_formula t hn
@@ -696,3 +696,7 @@ theorem eq_case (t : T) (h : D t = c0 * (b t : ℝ)) :
 end T
 
 end Leaf
+
+#print axioms Leaf.T.Psi3_two
+#print axioms Leaf.T.onestep
+#print axioms Leaf.T.onestep_strict

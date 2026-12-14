@@ -221,3 +221,6 @@ theorem Bq_eq (t : T) :
 end T
 
 end Leaf
+
+#print axioms Leaf.T.H_lin
+#print axioms Leaf.T.Bq_eq

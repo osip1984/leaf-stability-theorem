@@ -174,3 +174,5 @@ theorem one_le_b (t : T) (hK : 1 ≤ nbranch t) : 1 ≤ b t := by
 end T
 
 end Leaf
+
+#print axioms Leaf.T.X_chain
