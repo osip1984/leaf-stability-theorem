@@ -26,7 +26,7 @@ of the paper.
 | `paper/` | `leaf_stability_theorem.pdf` (19 pages) and its LaTeX source (amsart), which `\input`s three generated fragments: `numbers.tex`, `census_table.tex`, `kc_table.tex` |
 | `code/` | the Python programs behind every number in the paper, with their outputs |
 | `lean/` | a Lean 4 + Mathlib formalisation of Theorem 1.1 (see "Lean formalisation" below) |
-| `tools/` | a static check of the LaTeX source |
+| `tools/` | a static check of the LaTeX source; a check of the Lean build log against the files |
 
 ## Programs (`code/`)
 
@@ -195,7 +195,10 @@ What is **not** formalised:
 To check it: install [elan](https://github.com/leanprover/elan), then in `lean/` run
 `lake exe cache get` (downloads the prebuilt Mathlib, several GB) and `lake build`.
 `lean/build_log.txt` is the output of the last full build of the files in `lean/`; its last line
-says which repeated lines of lake's output were left out. On Windows, keep the repository in a
+says which repeated lines of lake's output were left out. `python tools/check_build_log.py`
+(no Lean needed) checks that this log has one answer for each `#print axioms` and `#eval` command
+of the files, at its line, and that it covers every name of Table 5 of the paper and every
+theorem named in this section. On Windows, keep the repository in a
 short path: the build recorded there was run from a short folder because Mathlib's build tree did
 not fit under a long one.
 
